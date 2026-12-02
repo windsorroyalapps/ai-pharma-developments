@@ -20,9 +20,9 @@ jobs:
       - name: Stripe test-mode readiness
         run: node tools/stripe-test-readiness.js
       - name: Readiness board
-        run: node tools/readiness-board-check.js | grep -q '"live_charges": false'
+        run: node tools/readiness-board-check.js | grep -Eq '"live_charges":[[:space:]]*false'
       - name: Consult intake agent gate
-        run: node tools/consult-intake-check.js | grep -q '"charged": false'
+        run: node tools/consult-intake-check.js | grep -Eq '"charged":[[:space:]]*false'
       - name: Queue and invoice agent gate
         run: |
           set +e
