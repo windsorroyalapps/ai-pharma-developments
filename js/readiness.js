@@ -3,17 +3,16 @@
   var board = {
     live_charges: false,
     confirm_gate: true,
-    checked_at: '2026-11-27T09:35:00+11:00',
+    checked_at: '2026-12-02T10:27:00+11:00',
     secret_names: ['stripe-secret-key', 'stripe-webhook-secret', 'stripe-publishable-key'],
     github_actions_vars: ['GCP_PROJECT_ID', 'GCP_REGION', 'GCP_WIF_PROVIDER', 'GCP_DEPLOY_SA'],
     blockers: [
-      'gcloud not installed on PATH in current sandbox. No active account. Project unset. IAM not mutated. Login required on controlled machine.',
-      'Authenticate: gcloud auth login --no-launch-browser then reply with PROJECT_ID only. Do not invent IDs.',
-      'GitHub Actions vars unset: GCP_PROJECT_ID, GCP_REGION=australia-southeast1, GCP_WIF_PROVIDER, GCP_DEPLOY_SA',
+      'gcloud auth required: no active account in sandbox. Operator runs gcloud auth login --no-launch-browser on controlled machine, then provides real PROJECT_ID. Do not invent IDs. IAM not mutated.',
+      'GitHub Actions vars unset: GCP_PROJECT_ID, GCP_REGION=australia-southeast1, GCP_WIF_PROVIDER, GCP_DEPLOY_SA. Deploy workflow skips without them.',
       'Secret Manager versions missing: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key (test keys only after operator pastes).',
       'Stripe Dashboard identity verification still required before any live keys. Do not store ID documents in git or skills.'
     ],
-    dry_run_ready: ['support_queue', 'ledger', 'checkout_gate', 'agent_confirm_true']
+    dry_run_ready: ['support_queue', 'ledger', 'checkout_gate', 'agent_confirm_true', 'invoice_preview', 'credit_notes', 'consult_intake']
   };
   var list = document.getElementById('blocker-list');
   var live = document.getElementById('live-line');
@@ -23,5 +22,5 @@
     li.textContent = item;
     list.appendChild(li);
   });
-  live.textContent = 'Checked ' + board.checked_at + '. live_charges=' + board.live_charges + '. Agent checkout refuses unless confirm=true. Region default australia-southeast1. Dry-run support queue, ledger, invoice preview, consult intake, checkout gate ready. No live charges. GCP auth still required.';
+  live.textContent = 'Checked ' + board.checked_at + '. live_charges=' + board.live_charges + '. Agent checkout refuses unless confirm=true. Region default australia-southeast1. Dry-run fully ready. No live charges. GCP auth, GitHub Actions vars, and Stripe test keys in Secret Manager still required.';
 })();
