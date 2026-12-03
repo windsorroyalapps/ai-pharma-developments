@@ -40,6 +40,11 @@ function summarizeDir(dir) {
   }
   const files = fs.readdirSync(root).filter((name) => name.endsWith('.jsonl'));
   const rows = files.flatMap((name) => readJsonl(path.join(root, name)));
+  const events = {};
+  rows.forEach((row) => {
+    const e = row.event || 'unknown';
+    events[e] = (events[e] || 0) + 1;
+  });
   return {
     dir: root,
     files: files.length,
@@ -50,6 +55,7 @@ function summarizeDir(dir) {
     intakes: rows.filter((row) => row.event === 'consult_intake' || row.event === 'consult_intake_fallback').length,
     charged: 0,
     live_charges: false,
+    events,
   };
 }
 
