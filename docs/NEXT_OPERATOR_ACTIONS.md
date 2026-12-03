@@ -1,4 +1,4 @@
-# Next operator actions — 2026-12-04 09:36 AEDT
+# Next operator actions — 2026-12-04 09:45 AEDT
 
 ## Immediate (required for GCP privileges)
 
@@ -37,22 +37,3 @@
 
 - Complete identity verification in Stripe Dashboard (you will supply ID documents there).
 - Only after verification + explicit operator "live" confirmation switch to live keys and set STRIPE_LIVE_OK=1.
-
-## Skills status
-
-- apd-gcp-access, gcloud, payment-api, stripe, stripe-full — all present and sufficient.
-- **No new skill created or required** for GCP privileges or payment/Stripe integration.
-
-## Already ready (no auth needed)
-
-- Full dry-run payment + agent order gates (`confirm=true` enforced)
-- Local ledgers, queue processor (credit_note, invoice_preview, subscription_preview, consult_intake, support_ticket, fulfillment, customer_preview)
-- Static site + automation.html + status readiness board
-- Worker dry-run server: `node cloud/worker/dry-run-server.js`
-- Support queue dry-run endpoint and local console ready
-- New: GET /readiness structured board (capabilities + blockers, confirm=true gate noted)
-- New: POST /subscription-preview (dry-run, confirm=true gate)
-
-## Recheck
-
-Last checked: 2026-12-04T09:36:00+11:00. gcloud SDK present; auth list empty (no credentialed account). Project unset. No IAM mutations. No project ID invented. Continue dry-run site/automation work while waiting for operator auth + PROJECT_ID. Readiness endpoint added.
