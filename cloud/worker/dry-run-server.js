@@ -81,6 +81,7 @@ const server = http.createServer((req, res) => {
       quote: true,
       queues: true,
       stats: true,
+      customer_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
       note: 'Dry-run only. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents.',
       ledger: summarizeDir(),
@@ -104,7 +105,7 @@ const server = http.createServer((req, res) => {
     const fs = require('fs');
     const path = require('path');
     const dir = process.env.APD_LEDGER_DIR || path.join(process.cwd(), '.apd-ledger');
-    let breakdown = { quotes: 0, credit_notes: 0, intakes: 0, support: 0, refused: 0, previews: 0, orders: 0 };
+    let breakdown = { quotes: 0, credit_notes: 0, intakes: 0, support: 0, refused: 0, previews: 0, orders: 0, customers: 0 };
     if (fs.existsSync(dir)) {
       const files = fs.readdirSync(dir).filter((n) => n.endsWith('.jsonl'));
       for (const f of files) {
@@ -116,6 +117,7 @@ const server = http.createServer((req, res) => {
             else if (row.event === 'credit_note_preview' || row.type === 'credit_note') breakdown.credit_notes++;
             else if (row.event === 'consult_intake' || row.event === 'consult_intake_fallback' || row.type === 'consult_intake') breakdown.intakes++;
             else if (row.event === 'support_ticket' || row.type === 'support_ticket') breakdown.support++;
+            else if (row.event === 'customer_preview' || row.type === 'customer_preview') breakdown.customers++;
             else if (row.status === 'refused' || row.ok === false) breakdown.refused++;
             else if (row.status === 'preview') breakdown.previews++;
             else if (row.event === 'dry_run_session' || row.event === 'agent_order_queued' || row.type === 'order') breakdown.orders++;
@@ -145,7 +147,7 @@ const server = http.createServer((req, res) => {
     }
     res.writeHead(200, {
       'Content-Type': 'application/x-ndjson',
-      'Content-Disposition': 'attachment; filename=\"apd-ledger-export.jsonl\"',
+      'Content-Disposition': 'attachment; filename="apd-ledger-export.jsonl"',
       'Access-Control-Allow-Origin': '*',
     });
     return res.end(out || '{}\n');
@@ -251,6 +253,27 @@ const server = http.createServer((req, res) => {
       const row = append('invoice_preview', Object.assign({ id, charged: false }, order));
       return send(res, 200, { ok: true, id, dry_run: true, charged: false, amount_cents: order.amount_cents, row });
     }
+    if (req.url === '/customer-preview') {
+      const source = body.source || 'website';
+      if (source === 'agent' && body.confirm !== true) {
+        return send(res, 403, { error: 'agent customer previews require confirm=true' });
+      }
+      if (!body.email) return send(res, 400, { error: 'email required' });
+      const id = 'cus_dry_' + crypto.randomBytes(6).toString('hex');
+      const preview = {
+        id,
+        email: String(body.email).slice(0, 200),
+        name: body.name ? String(body.name).slice(0, 120) : null,
+        source,
+        confirm: body.confirm === true,
+        dry_run: true,
+        charged: false,
+        created: false,
+        note: 'dry-run Stripe Customer preview. Never creates real customer or charges.',
+      };
+      const row = append('customer_preview', preview);
+      return send(res, 200, { ok: true, ...preview, row });
+    }
     if (req.url === '/support-ticket') {
       const source = body.source || 'website';
       if (source === 'agent' && body.confirm !== true) {
@@ -354,6 +377,18 @@ const server = http.createServer((req, res) => {
               amount_cents: amount,
               reason: item.reason ? String(item.reason).slice(0, 240) : 'dry-run adjustment',
               source, confirm: item.confirm === true, charged: false, refunded: false, stripe_refund: false, mode: 'dry_run',
+            };
+          }
+        } else if (type === 'customer_preview') {
+          if (!item.email) {
+            processed = { ok: false, status: 'invalid', reason: 'customer_preview requires email', charged: false, type, source };
+          } else {
+            processed = {
+              ok: true, status: 'preview', type: 'customer_preview',
+              id: 'cus_' + crypto.randomBytes(4).toString('hex'),
+              email: String(item.email).slice(0, 200),
+              name: item.name ? String(item.name).slice(0, 120) : null,
+              source, confirm: item.confirm === true, charged: false, created: false, mode: 'dry_run',
             };
           }
         } else if (type === 'fulfillment') {
