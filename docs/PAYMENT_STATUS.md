@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-04 09:36 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-04 09:45 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,13 +6,16 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK 594.0.1 installed. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
 gcloud auth login --no-launch-browser
 gcloud auth application-default login --no-launch-browser
 ```
+
+Current session URL (paste verification code back):
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=f0heWq4kZ4VBtYtqhKNtzZzUkjtenf&prompt=consent&token_usage=remote&access_type=offline&code_challenge=8ii6yuBzEpJ0JXM9jigYswG4XD1TPhQu8IPJe-ykPmQ&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
@@ -24,14 +27,9 @@ bash cloud/iam/print-github-vars.sh
 ```
 
 ## Built / improved this cycle (dry-run only)
-- Added GET `/readiness` on dry-run-server.js: structured readiness board (capabilities, blockers, ledger summary, ready_for_dry_run=true, ready_for_live=false). Agent confirm=true gate noted. Always dry-run, no charges.
-
-
-- Restored full `cloud/worker/dry-run-server.js` (was placeholder in recent commits) and confirmed `/subscription-preview` + `/customer-preview` endpoints.
-- `/subscription-preview`: amount_cents (default 5000), interval month|year, optional sku/email. Agent source requires confirm=true. Always charged=false, created=false. Appends ledger.
+- Added POST `/order-validate` to dry-run-server.js: pure validation against confirm=true gate + amount/currency rules. Returns charged:false always. No Stripe call.
 - confirm=true gate remains enforced for agent source in checkout-gate.js, dry-run-server.js, index.js, and process-queue.js.
-- Automation console forms already target localhost:8080 for dry-run previews.
-- No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor.
+- No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor. WIF pool bound only to windsorroyalapps/ai-pharma-developments. Region australia-southeast1.
 
 ## Still needs operator
 
