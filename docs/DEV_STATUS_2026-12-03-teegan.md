@@ -22,7 +22,7 @@ bash cloud/iam/print-github-vars.sh
 ```
 
 Fresh login URL this session:
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=FxYyAC59AlozLyCo7XAlhn8I1zdZDl&prompt=consent&token_usage=remote&access_type=offline&code_challenge=iHX-vVR-JzPYxU7hGUb9Jqnhc7vS2_7lLIx2g463Tv4&code_challenge_method=S256
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=phBuHT4CNpGOxf2gMlEgpmxefE9eFw&prompt=consent&token_usage=remote&access_type=offline&code_challenge=HNW6-aJcpDVb6DKAi_mH3DwEjbm2hIsin4r9Wa7W4tQ&code_challenge_method=S256
 
 ## Site / automation status (dry-run ready)
 - pay.html + stripe-checkout.js + google-pay.js: TEST mode, local ledger, confirm=true checkbox for agent orders
