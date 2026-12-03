@@ -113,7 +113,35 @@
       </script>
     </section>
   
-    <section class="card" style="margin-top:1.5rem">
+        <section class="card" style="margin-top:1.5rem">
+      <h2>Confirm=true gate tester (dry-run)</h2>
+      <p>Agent orders without confirm=true are refused. Website orders always allowed. No charges created.</p>
+      <button type="button" id="gate-test-agent-no" class="btn">Test agent WITHOUT confirm (should refuse)</button>
+      <button type="button" id="gate-test-agent-yes" class="btn">Test agent WITH confirm=true (should accept)</button>
+      <button type="button" id="gate-test-website" class="btn">Test website (always allow)</button>
+      <pre id="gate-out"></pre>
+      <script>
+        async function testGate(source, confirm) {
+          const body = { amount_cents: 10000, currency: 'aud', source: source, confirm: confirm, description: 'gate test' };
+          try {
+            const res = await fetch('http://localhost:8080/create-checkout-session', {
+              method: 'POST',
+              headers: {'Content-Type':'application/json'},
+              body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            document.getElementById('gate-out').textContent = JSON.stringify({ status: res.status, ...data }, null, 2);
+          } catch (e) {
+            document.getElementById('gate-out').textContent = 'Server not running: ' + e.message + '\nStart: node cloud/worker/dry-run-server.js';
+          }
+        }
+        document.getElementById('gate-test-agent-no').onclick = () => testGate('agent', false);
+        document.getElementById('gate-test-agent-yes').onclick = () => testGate('agent', true);
+        document.getElementById('gate-test-website').onclick = () => testGate('website', false);
+      </script>
+    </section>
+
+<section class="card" style="margin-top:1.5rem">
       <h2>Dry-run server health</h2>
       <p>Local dry-run-server.js (no keys, no charges). Start with <code>node cloud/worker/dry-run-server.js</code>.</p>
       <button type="button" id="health-btn" class="btn">Check /health</button>

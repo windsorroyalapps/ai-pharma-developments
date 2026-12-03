@@ -54,7 +54,7 @@
     var endpoint = window.INTAKE_URL || '';
     var placeholder = !endpoint || endpoint.indexOf('YOUR-CLOUD-RUN-URL') !== -1;
     if (placeholder) {
-      show('Saved locally (' + saved + '). Worker not deployed (GCP auth pending). Opening email draft. Dry-run only — no charge.');
+      show('Saved locally (' + saved + '). Worker not deployed (GCP auth pending). Opening email draft. Dry-run only — no charge. confirm=true still required for any agent order.');
       mailto(payload);
       return;
     }
