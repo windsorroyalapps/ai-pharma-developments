@@ -112,6 +112,24 @@
         };
       </script>
     </section>
+  
+    <section class="card" style="margin-top:1.5rem">
+      <h2>Dry-run server health</h2>
+      <p>Local dry-run-server.js (no keys, no charges). Start with <code>node cloud/worker/dry-run-server.js</code>.</p>
+      <button type="button" id="health-btn" class="btn">Check /health</button>
+      <pre id="health-out"></pre>
+      <script>
+        document.getElementById('health-btn').onclick = async () => {
+          try {
+            const res = await fetch('http://localhost:8080/health');
+            document.getElementById('health-out').textContent = JSON.stringify(await res.json(), null, 2);
+          } catch (e) {
+            document.getElementById('health-out').textContent = 'Server not running: ' + e.message;
+          }
+        };
+      </script>
+    </section>
+
   </main>
 
   <footer class="site-footer">

@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-04 09:15 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-04 09:20 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK installed this session. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK 594.0.1 installed. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -25,9 +25,10 @@ bash cloud/iam/print-github-vars.sh
 
 ## Built / improved this cycle (dry-run only)
 
-- Added POST `/subscription-preview` on dry-run-server.js: previews Stripe subscription (amount_cents required, agent requires confirm=true). Always charged=false, billed=false. Appends ledger.
-- Updated automation.html with dry-run subscription preview form.
-- confirm=true gate remains enforced for agent source in checkout-gate.js, dry-run-server.js, and process-queue.js.
+- Restored full `cloud/worker/dry-run-server.js` (was placeholder in recent commits) and confirmed `/subscription-preview` + `/customer-preview` endpoints.
+- `/subscription-preview`: amount_cents (default 5000), interval month|year, optional sku/email. Agent source requires confirm=true. Always charged=false, created=false. Appends ledger.
+- confirm=true gate remains enforced for agent source in checkout-gate.js, dry-run-server.js, index.js, and process-queue.js.
+- Automation console forms already target localhost:8080 for dry-run previews.
 - No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor.
 
 ## Still needs operator
