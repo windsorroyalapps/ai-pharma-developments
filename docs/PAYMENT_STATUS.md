@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-11-27 continue AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-04 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -25,10 +25,8 @@ bash cloud/iam/print-github-vars.sh
 
 ## Built / improved this cycle (dry-run only)
 
-- automation.html gained local subscription preview form for retainer SKUs. Agent source requires confirm=true. Never bills.
-
-- Confirmed gcloud present but unauthenticated; blocker recorded and refreshed.
-- Local automation queue summary made clearer (queued vs refused vs charged:0).
+- Added POST `/customer-preview` on dry-run-server.js: previews Stripe Customer creation (email required, agent requires confirm=true). Always charged=false, created=false. Appends ledger.
+- Refreshed status docs with current auth blocker and timestamp.
 - confirm=true gate remains enforced for agent source in checkout-gate.js, dry-run-server.js, and process-queue.js.
 - No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor.
 

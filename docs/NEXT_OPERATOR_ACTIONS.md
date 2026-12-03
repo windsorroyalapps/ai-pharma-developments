@@ -1,4 +1,4 @@
-# Next operator actions — 2026-11-27 09:43 AEDT
+# Next operator actions — 2026-12-04 09:00 AEDT
 
 ## Immediate (required for GCP privileges)
 
@@ -46,11 +46,12 @@
 ## Already ready (no auth needed)
 
 - Full dry-run payment + agent order gates (`confirm=true` enforced)
-- Local ledgers, queue processor (credit_note, invoice_preview, subscription_preview, consult_intake, support_ticket, fulfillment)
+- Local ledgers, queue processor (credit_note, invoice_preview, subscription_preview, consult_intake, support_ticket, fulfillment, customer_preview)
 - Static site + automation.html + status readiness board
 - Worker dry-run server: `node cloud/worker/dry-run-server.js`
 - Support queue dry-run endpoint and local console ready
+- New: POST /customer-preview (dry-run, confirm=true gate)
 
 ## Recheck
 
-Last checked: 2026-11-27T09:43:00+11:00. gcloud not on PATH; unauthenticated. No IAM mutations. Continue dry-run site/automation work while waiting for operator auth + PROJECT_ID. Readiness board refreshed.
+Last checked: 2026-12-04T09:00:00+11:00. gcloud 594.0.1 installed; unauthenticated. No IAM mutations. Continue dry-run site/automation work while waiting for operator auth + PROJECT_ID. Readiness board refreshed.
