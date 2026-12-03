@@ -142,6 +142,26 @@ function processItem(item) {
     };
   }
 
+
+  if (type === 'customer_preview') {
+    if (!item.email) {
+      return { ok: false, status: 'invalid', reason: 'customer_preview requires email', charged: false };
+    }
+    return {
+      ok: true,
+      status: 'preview',
+      type: 'customer_preview',
+      id: 'cus_preview_' + crypto.randomBytes(4).toString('hex'),
+      email: String(item.email).slice(0, 200),
+      name: item.name ? String(item.name).slice(0, 120) : null,
+      source,
+      confirm: item.confirm === true,
+      charged: false,
+      created: false,
+      mode: 'dry_run',
+    };
+  }
+
   if (type === 'fulfillment') {
     if (!item.order_id) {
       return { ok: false, status: 'invalid', reason: 'fulfillment requires order_id', charged: false };
