@@ -59,7 +59,7 @@ function send(res, status, payload) {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let data = '';
-    req.on('data', chunk => { data += chunk; if (data.length > 1e6) reject(new Error('too large')); });
+    req.on('data', chunk => { data += chunk; if (data.length > 32 * 1024) req.destroy(); });
     req.on('end', () => {
       try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(e); }
     });
@@ -99,6 +99,7 @@ const server = http.createServer(async (req, res) => {
       queues: true,
       stats: true,
       customer_preview: true,
+      subscription_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
       note: 'Dry-run only. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents.',
       ledger: summarizeDir(),
@@ -123,11 +124,28 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && path === '/intake/summary') {
     const summary = summarizeDir();
+    const intakes = [];
+    try {
+      const dir = process.env.APD_LEDGER_DIR;
+      if (dir && require('fs').existsSync(dir)) {
+        const files = require('fs').readdirSync(dir).filter(n => n.endsWith('.jsonl'));
+        for (const f of files) {
+          const lines = require('fs').readFileSync(require('path').join(dir, f), 'utf8').split('\n').filter(Boolean);
+          for (const line of lines.slice(-50)) {
+            try {
+              const row = JSON.parse(line);
+              if (row.event && String(row.event).includes('intake')) intakes.push(row);
+            } catch (e) {}
+          }
+        }
+      }
+    } catch (e) {}
     return send(res, 200, {
       ok: true,
       dry_run: true,
       live_charges: false,
       summary,
+      recent_intakes: intakes.slice(-20),
       note: 'Dry-run intake summary. No PHI. confirm=true required for agent source.',
     });
   }
@@ -144,9 +162,9 @@ const server = http.createServer(async (req, res) => {
   if (path === '/create-checkout-session') {
     const order = validate(body);
     if (order.error) return send(res, order.status, { error: order.error });
-    const id = 'cs_dry_' + crypto.randomBytes(8).toString('hex');
     const success_url = body.success_url || 'https://aipharmadevelopments.com/pay.html?success=1';
-    append('dry_run_session', {
+    const id = 'cs_dry_' + crypto.randomBytes(8).toString('hex');
+    const row = append('dry_run_session', {
       id,
       amount_cents: order.amount_cents,
       currency: order.currency,
@@ -154,6 +172,7 @@ const server = http.createServer(async (req, res) => {
       source: order.source,
       mode: order.mode,
       sku: order.sku || null,
+      confirm: order.confirm,
     });
     return send(res, 200, {
       id,
@@ -161,6 +180,7 @@ const server = http.createServer(async (req, res) => {
       dry_run: true,
       mode: order.mode,
       charged: false,
+      row,
     });
   }
 
@@ -171,8 +191,17 @@ const server = http.createServer(async (req, res) => {
     const order = validate({ ...body, source: 'agent', confirm: true });
     if (order.error) return send(res, order.status, { error: order.error });
     const id = 'ord_' + crypto.randomBytes(6).toString('hex');
-    append('agent_order_queued', { id, amount_cents: order.amount_cents, currency: order.currency, source: 'agent', mode: order.mode, charged: false });
-    return send(res, 200, { ok: true, id, charged: false, note: 'queued only; no live charge' });
+    const row = append('agent_order_queued', {
+      id,
+      amount_cents: order.amount_cents,
+      currency: order.currency,
+      source: order.source,
+      mode: order.mode,
+      sku: order.sku || null,
+      confirm: true,
+      charged: false,
+    });
+    return send(res, 200, { ok: true, id, charged: false, note: 'queued only; no live charge', row });
   }
 
   if (path === '/credit-note') {
@@ -184,8 +213,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (path === '/intake') {
-    const secretErr = /sk_(live|test)_|pk_live_|whsec_/.test(JSON.stringify(body));
-    if (secretErr) return send(res, 400, { error: 'do not send secrets' });
+    const blob = JSON.stringify(body || {});
+    if (/sk_(live|test)_|pk_live_|whsec_/.test(blob)) {
+      return send(res, 400, { error: 'do not send secrets in the request body' });
+    }
     const { name, email, org, when, need, source, confirm } = body || {};
     if (source === 'agent' && confirm !== true) {
       return send(res, 403, { error: 'agent orders require confirm=true' });
@@ -193,18 +224,23 @@ const server = http.createServer(async (req, res) => {
     if (!name || !email || !need) {
       return send(res, 400, { error: 'name, email, and need are required' });
     }
-    append('consult_intake', {
+    if (String(need).length > 4000) {
+      return send(res, 400, { error: 'need too long' });
+    }
+    const row = append('consult_intake', {
       name: String(name).slice(0, 120),
       email: String(email).slice(0, 200),
       org: String(org || '').slice(0, 200),
       when: String(when || '').slice(0, 200),
       need: String(need).slice(0, 4000),
+      source: source || 'website',
+      confirm: confirm === true,
     });
-    return send(res, 200, { ok: true, queued: true, charged: false });
+    return send(res, 200, { ok: true, queued: true, charged: false, row });
   }
 
   if (path === '/invoice-preview') {
-    const order = validate(body || {});
+    const order = validate(body);
     if (order.error) return send(res, order.status, { error: order.error });
     const id = 'inv_dry_' + crypto.randomBytes(6).toString('hex');
     const row = append('invoice_preview', {
@@ -229,30 +265,55 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  if (path === '/queue/process') {
-    const items = Array.isArray(body.items) ? body.items : [];
-    const results = [];
-    for (const item of items) {
-      const source = item.source || 'website';
-      if (source === 'agent' && item.confirm !== true) {
-        const refused = { ok: false, status: 'refused', reason: 'agent orders require confirm=true', charged: false };
-        append('queue_refused', refused);
-        results.push(refused);
-        continue;
-      }
-      const id = 'q_' + crypto.randomBytes(4).toString('hex');
-      const processed = { ok: true, status: 'queued', id, type: item.type || 'order', source, charged: false };
-      append('queue_processed', processed);
-      results.push(processed);
+  if (path === '/customer-preview') {
+    const { email, name, source, confirm } = body || {};
+    if (source === 'agent' && confirm !== true) {
+      return send(res, 403, { error: 'agent orders require confirm=true' });
     }
+    if (!email) return send(res, 400, { error: 'email required' });
+    const id = 'cus_dry_' + crypto.randomBytes(6).toString('hex');
+    const row = append('customer_preview', {
+      id,
+      email: String(email).slice(0, 200),
+      name: name ? String(name).slice(0, 120) : null,
+      source: source || 'website',
+      confirm: confirm === true,
+      charged: false,
+    });
+    return send(res, 200, { ok: true, id, dry_run: true, charged: false, note: 'preview only; no Stripe Customer created', row });
+  }
+
+  if (path === '/subscription-preview') {
+    const order = validate(body);
+    if (order.error) return send(res, order.status, { error: order.error });
+    const id = 'sub_dry_' + crypto.randomBytes(6).toString('hex');
+    const interval = body.interval || 'month';
+    const row = append('subscription_preview', {
+      id,
+      amount_cents: order.amount_cents,
+      currency: order.currency,
+      interval,
+      email: order.customer_email || null,
+      source: order.source,
+      sku: order.sku || null,
+      confirm: order.confirm,
+      charged: false,
+    });
     return send(res, 200, {
       ok: true,
+      id,
       dry_run: true,
-      live_charges: false,
-      total: results.length,
-      charged: 0,
-      results,
+      charged: false,
+      interval,
+      note: 'preview only; no Stripe Subscription created',
+      row,
     });
+  }
+
+  if (path === '/queue/process') {
+    // Local dry-run queue processor stub
+    const row = append('queue_process', { note: 'dry-run queue tick', processed: 0, charged: false });
+    return send(res, 200, { ok: true, dry_run: true, processed: 0, note: 'no live queue; local stub', row });
   }
 
   return send(res, 404, { error: 'not found' });

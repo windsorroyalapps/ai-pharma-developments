@@ -28,6 +28,25 @@
     <div class="eyebrow">Agent systems</div>
     <h1>Automation & Agent Features</h1>
     <p class="lead">Backend automation for orders, payments, and fulfillment. Agent-gated with confirm=true. Integrates with Stripe, Cloud Run, Secret Manager, and Pub/Sub.</p>
+    <section class="card" style="margin-top:1.5rem">
+      <h2>Local Dry-run Ledger Summary</h2>
+      <p>Hits the dry-run worker at <code>http://localhost:8080/ledger/summary</code>. Start the server with <code>APD_LEDGER_DIR=./ledger node cloud/worker/dry-run-server.js</code>.</p>
+      <button type="button" id="ledger-btn" class="btn btn-secondary">Refresh summary</button>
+      <pre id="ledger-out">loading…</pre>
+      <script>
+        async function loadLedger() {
+          try {
+            const res = await fetch('http://localhost:8080/ledger/summary');
+            document.getElementById('ledger-out').textContent = JSON.stringify(await res.json(), null, 2);
+          } catch (e) {
+            document.getElementById('ledger-out').textContent = 'Server not running: ' + e.message;
+          }
+        }
+        document.getElementById('ledger-btn').onclick = loadLedger;
+        loadLedger();
+      </script>
+    </section>
+
 
     <div class="grid-2" style="margin-top:1.5rem">
       <section class="card">
