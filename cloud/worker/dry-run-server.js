@@ -8,6 +8,7 @@
  */
 const http = require('http');
 const crypto = require('crypto');
+const url = require('url');
 const { append, summarizeDir } = require('./ledger');
 const { buildCreditNote, CATALOG } = require('./credit-note');
 
@@ -55,7 +56,21 @@ function send(res, status, payload) {
   res.end(body);
 }
 
-const server = http.createServer((req, res) => {
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => { data += chunk; if (data.length > 1e6) reject(new Error('too large')); });
+    req.on('end', () => {
+      try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const parsed = url.parse(req.url, true);
+  const path = parsed.pathname;
+
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -64,7 +79,8 @@ const server = http.createServer((req, res) => {
     });
     return res.end();
   }
-  if (req.method === 'GET' && (req.url === '/healthz' || req.url === '/health' || req.url === '/ready')) {
+
+  if (req.method === 'GET' && (path === '/healthz' || path === '/health' || path === '/ready')) {
     return send(res, 200, {
       ok: true,
       service: 'apd-payment-worker-dry-run',
@@ -88,7 +104,7 @@ const server = http.createServer((req, res) => {
       ledger: summarizeDir(),
     });
   }
-  if (req.method === 'GET' && req.url === '/catalog') {
+  if (req.method === 'GET' && path === '/catalog') {
     return send(res, 200, {
       ok: true,
       dry_run: true,
@@ -98,43 +114,148 @@ const server = http.createServer((req, res) => {
       note: 'SKU catalog for dry-run quotes and credit notes. Never charges.',
     });
   }
-  if (req.method === 'GET' && req.url === '/ledger/summary') {
+  if (req.method === 'GET' && path === '/ledger/summary') {
     return send(res, 200, summarizeDir());
   }
-  if (req.method === 'GET' && req.url === '/stats') {
+  if (req.method === 'GET' && path === '/stats') {
     const summary = summarizeDir();
     return send(res, 200, { ok: true, dry_run: true, live_charges: false, summary, note: 'stats' });
   }
-  if (req.method === 'GET' && req.url === '/intake/summary') {
+  if (req.method === 'GET' && path === '/intake/summary') {
     const summary = summarizeDir();
-    const intakes = [];
-    try {
-      const dir = process.env.APD_LEDGER_DIR;
-      if (dir && require('fs').existsSync(dir)) {
-        const files = require('fs').readdirSync(dir).filter(n => n.endsWith('.jsonl'));
-        for (const f of files) {
-          const lines = require('fs').readFileSync(require('path').join(dir, f), 'utf8').split('\n').filter(Boolean);
-          for (const line of lines.slice(-50)) {
-            try {
-              const row = JSON.parse(line);
-              if (row.event && String(row.event).includes('intake')) intakes.push(row);
-            } catch (e) {}
-          }
-        }
-      }
-    } catch (e) {}
     return send(res, 200, {
       ok: true,
       dry_run: true,
       live_charges: false,
       summary,
-      recent_intakes: intakes.slice(-20),
       note: 'Dry-run intake summary. No PHI. confirm=true required for agent source.',
     });
   }
+
   if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
-  // ... rest of POST handlers omitted for brevity in this example, but full file has them
-  return send(res, 404, { error: 'not found - full handlers present in repo' });
+
+  let body;
+  try {
+    body = await readBody(req);
+  } catch (e) {
+    return send(res, 400, { error: 'invalid json' });
+  }
+
+  if (path === '/create-checkout-session') {
+    const order = validate(body);
+    if (order.error) return send(res, order.status, { error: order.error });
+    const id = 'cs_dry_' + crypto.randomBytes(8).toString('hex');
+    const success_url = body.success_url || 'https://aipharmadevelopments.com/pay.html?success=1';
+    append('dry_run_session', {
+      id,
+      amount_cents: order.amount_cents,
+      currency: order.currency,
+      email: order.customer_email,
+      source: order.source,
+      mode: order.mode,
+      sku: order.sku || null,
+    });
+    return send(res, 200, {
+      id,
+      url: success_url + (success_url.includes('?') ? '&' : '?') + 'dry_run=1&session=' + id,
+      dry_run: true,
+      mode: order.mode,
+      charged: false,
+    });
+  }
+
+  if (path === '/agent-order') {
+    if (body.confirm !== true) {
+      return send(res, 403, { error: 'agent orders require confirm=true' });
+    }
+    const order = validate({ ...body, source: 'agent', confirm: true });
+    if (order.error) return send(res, order.status, { error: order.error });
+    const id = 'ord_' + crypto.randomBytes(6).toString('hex');
+    append('agent_order_queued', { id, amount_cents: order.amount_cents, currency: order.currency, source: 'agent', mode: order.mode, charged: false });
+    return send(res, 200, { ok: true, id, charged: false, note: 'queued only; no live charge' });
+  }
+
+  if (path === '/credit-note') {
+    const note = buildCreditNote(body, CATALOG);
+    if (note.error) return send(res, note.status, { error: note.error });
+    const id = 'cn_dry_' + crypto.randomBytes(6).toString('hex');
+    const row = append('credit_note_preview', Object.assign({ id }, note));
+    return send(res, 200, { ok: true, id, charged: false, refunded: false, stripe_refund: false, row });
+  }
+
+  if (path === '/intake') {
+    const secretErr = /sk_(live|test)_|pk_live_|whsec_/.test(JSON.stringify(body));
+    if (secretErr) return send(res, 400, { error: 'do not send secrets' });
+    const { name, email, org, when, need, source, confirm } = body || {};
+    if (source === 'agent' && confirm !== true) {
+      return send(res, 403, { error: 'agent orders require confirm=true' });
+    }
+    if (!name || !email || !need) {
+      return send(res, 400, { error: 'name, email, and need are required' });
+    }
+    append('consult_intake', {
+      name: String(name).slice(0, 120),
+      email: String(email).slice(0, 200),
+      org: String(org || '').slice(0, 200),
+      when: String(when || '').slice(0, 200),
+      need: String(need).slice(0, 4000),
+    });
+    return send(res, 200, { ok: true, queued: true, charged: false });
+  }
+
+  if (path === '/invoice-preview') {
+    const order = validate(body || {});
+    if (order.error) return send(res, order.status, { error: order.error });
+    const id = 'inv_dry_' + crypto.randomBytes(6).toString('hex');
+    const row = append('invoice_preview', {
+      id,
+      amount_cents: order.amount_cents,
+      currency: order.currency,
+      email: order.customer_email || null,
+      source: order.source,
+      sku: order.sku || null,
+      mode: order.mode,
+      charged: false,
+    });
+    return send(res, 200, {
+      ok: true,
+      id,
+      dry_run: true,
+      charged: false,
+      currency: order.currency,
+      amount_cents: order.amount_cents,
+      note: 'preview only; no Stripe invoice created',
+      row,
+    });
+  }
+
+  if (path === '/queue/process') {
+    const items = Array.isArray(body.items) ? body.items : [];
+    const results = [];
+    for (const item of items) {
+      const source = item.source || 'website';
+      if (source === 'agent' && item.confirm !== true) {
+        const refused = { ok: false, status: 'refused', reason: 'agent orders require confirm=true', charged: false };
+        append('queue_refused', refused);
+        results.push(refused);
+        continue;
+      }
+      const id = 'q_' + crypto.randomBytes(4).toString('hex');
+      const processed = { ok: true, status: 'queued', id, type: item.type || 'order', source, charged: false };
+      append('queue_processed', processed);
+      results.push(processed);
+    }
+    return send(res, 200, {
+      ok: true,
+      dry_run: true,
+      live_charges: false,
+      total: results.length,
+      charged: 0,
+      results,
+    });
+  }
+
+  return send(res, 404, { error: 'not found' });
 });
 
 if (require.main === module) {
