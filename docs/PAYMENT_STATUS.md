@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-05 17:15 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-07 09:15 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK 594.0.1 installed. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -15,7 +15,7 @@ gcloud auth application-default login --no-launch-browser
 ```
 
 Current session URL (paste verification code back):
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=YbkGzKV6kUdoKD4pDbUGJVK3J2Zgjm&prompt=consent&token_usage=remote&access_type=offline&code_challenge=PrHj9FE-CdespEoVXS2ogxHyzijIC8c16Myre181ndM&code_challenge_method=S256
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=myIeGNVw54LejLLo0hQGM1d9H9HSo6&prompt=consent&token_usage=remote&access_type=offline&code_challenge=VOg6o_RIHGI6xTg3YVF7P3k842j_hnw-zg_p-kFsQyg&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
@@ -27,8 +27,9 @@ bash cloud/iam/print-github-vars.sh
 ```
 
 ## Built / improved this cycle (dry-run only)
-- Added docs/DEV_STATUS_2026-12-05-teegan-gcp.md with fresh auth URL and status.
-- confirm=true gate remains enforced for agent source in checkout-gate.js, dry-run-server.js, index.js, and process-queue.js.
+- Completed full POST handlers in `cloud/worker/dry-run-server.js` (create-checkout-session, agent-order, credit-note, intake, invoice-preview, queue/process) with confirm=true gate.
+- Ledger appends on all dry-run events. charged always false.
+- Updated status docs with fresh auth URL.
 - No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor. WIF pool bound only to windsorroyalapps/ai-pharma-developments. Region australia-southeast1.
 
 ## Still needs operator
