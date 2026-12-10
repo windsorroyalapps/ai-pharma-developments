@@ -24,8 +24,15 @@
   <main class="container" style="padding:3rem 0">
     <div class="eyebrow">Fixed SKUs</div>
     <h1>Service catalog</h1>
-    <p class="lead">Prices are AUD. Subscription rows are previews only. No live charge until Stripe identity verification and an explicit live switch.</p>
+    <p class="lead">Prices are AUD. Subscription rows are previews only. No live charge until Stripe identity verification and an explicit live switch. Agent checkouts require confirm=true.</p>
     <div id="catalog" class="grid-2" style="margin-top:1.5rem"></div>
+    <section class="card" style="margin-top:2rem">
+      <h2>Local multi-SKU quote preview</h2>
+      <p>Select items below. Total is calculated in-browser only. Nothing is charged. Agent source still requires confirm=true on the pay page.</p>
+      <div id="quote-checkboxes"></div>
+      <p style="margin-top:1rem"><strong>Estimated total: $<span id="quote-total">0.00</span> AUD</strong> (dry-run, not billed)</p>
+      <p><a class="btn btn-primary" id="quote-to-pay" href="pay.html">Open pay page (manual entry)</a></p>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="container footer-row">
@@ -37,6 +44,7 @@
   <script src="js/catalog.js"></script>
   <script>
     const root = document.getElementById('catalog');
+    const checks = document.getElementById('quote-checkboxes');
     (window.APD_CATALOG || []).forEach(function (item) {
       const card = document.createElement('section');
       card.className = 'card';
@@ -44,7 +52,27 @@
       const mode = item.mode === 'subscription_preview' ? 'Monthly preview — not billed' : 'One-time — dry-run until keys';
       card.innerHTML = '<h2>' + item.name + '</h2><p><strong>$' + aud + ' AUD</strong></p><p style="color:var(--muted)">' + mode + '</p><p><code>' + item.sku + '</code></p><p><a class="btn btn-primary" href="pay.html?sku=' + encodeURIComponent(item.sku) + '">Open checkout</a></p>';
       root.appendChild(card);
+
+      const lab = document.createElement('label');
+      lab.style.display = 'block';
+      lab.style.margin = '0.4rem 0';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.dataset.sku = item.sku;
+      cb.dataset.cents = item.amount_cents;
+      cb.onchange = updateTotal;
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(' ' + item.name + ' ($' + aud + ')'));
+      checks.appendChild(lab);
     });
+
+    function updateTotal() {
+      let sum = 0;
+      checks.querySelectorAll('input[type=checkbox]:checked').forEach(cb => {
+        sum += Number(cb.dataset.cents) || 0;
+      });
+      document.getElementById('quote-total').textContent = (sum / 100).toFixed(2);
+    }
   </script>
 </body>
 </html>
