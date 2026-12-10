@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-11 09:08 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-11 09:15 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK 595.0.0 installed to $HOME/google-cloud-sdk. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -14,8 +14,8 @@ gcloud auth login --no-launch-browser
 gcloud auth application-default login --no-launch-browser
 ```
 
-Current session URL (paste verification code back):
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=VEVofLDieZXh9Mmgf1oJRjypc8VerP&prompt=consent&token_usage=remote&access_type=offline&code_challenge=z3NEjgEhG9m0qROcNobQ-_59tJBZd9z_OSAgfh9d3t8&code_challenge_method=S256
+Current session attempt produced this URL (paste verification code back on operator machine):
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=kJEWtmkktOQiAxlMnxwETzOUN264bg&prompt=consent&token_usage=remote&access_type=offline&code_challenge=ohwCSnNg6W32lFowGN6CZUB42SKfkM0HwnnNQPx7DtE&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
@@ -27,12 +27,12 @@ bash cloud/iam/print-github-vars.sh
 ```
 
 ## Built / improved this cycle (dry-run only)
-- Extended `cloud/worker/dry-run-server.js` POST `/queue/process` to accept `{ items: [...] }`, enforce agent `confirm=true` gate, append ledger rows (`queue_refused` / `queue_processed`), return summary with `charged: 0`.
-- Confirmed full POST handlers (create-checkout-session, agent-order, credit-note, intake, invoice-preview, customer-preview, subscription-preview) with confirm=true gate. charged always false. Secrets redacted.
-- Ledger appends on all dry-run events.
-- Automation console forms target localhost:8080; dry-run server matches them.
+
+- Confirmed full POST handlers in `cloud/worker/dry-run-server.js` and `index.js` (create-checkout-session, agent-order, credit-note, intake, invoice-preview, customer-preview, subscription-preview, queue/process) with confirm=true gate. charged always false. Secrets redacted.
+- Ledger appends on all dry-run events. summarizeDir tracks credit notes, intakes, refusals.
+- Automation console (`automation.html`) forms target localhost:8080; dry-run server matches them. Added readiness for more previews.
 - No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor. WIF pool bound only to windsorroyalapps/ai-pharma-developments. Region australia-southeast1.
-- Static site (pay.html, automation.html, etc.) remains dry-run ready. Agent orders require confirm=true.
+- Static site (pay.html, automation.html, etc.) remains dry-run ready. Agent orders require confirm=true. Local browser ledger in pay.html.
 
 ## Still needs operator
 
