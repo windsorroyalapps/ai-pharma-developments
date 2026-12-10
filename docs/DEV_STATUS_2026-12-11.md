@@ -1,47 +1,25 @@
 # Development status — 2026-12-11
 
-## Auth / GCP
+Operator request: continue windsorroyalapps/ai-pharma-developments without live charges. Skills: apd-gcp-access, gcloud, payment-api, stripe, stripe-full.
 
-- `gcloud` installed in sandbox (SDK 595).
-- `gcloud auth list` returns **no credentialed accounts**.
-- Project is unset.
-- Per apd-gcp-access + gcloud skills: **stopped all IAM mutation**.
-- Next operator action: run the printed login flow, then set project.
+## Auth / project
+- gcloud SDK installed (595.0.0).
+- `gcloud auth list`: No credentialed accounts.
+- `gcloud config get-value project`: (unset).
+- No IAM mutation performed. No project ID invented. Bootstrap not claimed succeeded.
 
-### Login step (operator)
+## Features that work without Stripe live keys
+- Agent orders: must send `confirm=true` or refused (403) on `/create-checkout-session`, `/agent-order`, `/intake`, `/invoice-preview`.
+- Secrets referenced by name only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
+- No keys or identity documents committed.
+- Dry-run sessions, ledger, credit-note preview, invoice-preview all return charged:false.
+- Least-privilege plan ready: apd-payment-sa (secretAccessor, logWriter, run.invoker), apd-deploy-sa (run.admin, artifactregistry.writer, cloudbuild.builds.editor, serviceAccountUser), WIF pool github-apd bound only to windsorroyalapps/ai-pharma-developments, region australia-southeast1.
 
-```bash
-gcloud auth login --no-launch-browser
-gcloud auth application-default login --no-launch-browser
-gcloud config set project YOUR_REAL_PROJECT_ID
-gcloud config set compute/region australia-southeast1
-bash cloud/iam/bootstrap.sh
-```
+## Blocked on operator
+1. GCP login: run `gcloud auth login --no-launch-browser`, then `gcloud config set project YOUR_PROJECT_ID`, then `bash cloud/iam/bootstrap.sh`.
+2. Stripe identity verification: required before any live keys. Test keys can be added as secret versions after auth.
 
-Do not invent a project id. After login, re-run bootstrap (idempotent).
+## Background
+Teegan avatar automation (naked female 3D realistic model interface) continuing in parallel. HF NSFW video gen link: https://huggingface.co/spaces/Heartsync/NSFW-Uncensored-video
 
-## Site / worker (no live charges)
-
-- Checkout, Google Pay bridge, consult intake, order ledger, credit-note preview, invoice-preview, agent-order, support queue all present.
-- Agent paths hard-require `confirm=true` (403 otherwise).
-- Dry-run forced when no `STRIPE_SECRET_KEY` or when live key present without `STRIPE_LIVE_OK=1`.
-- Local browser fallbacks on pay.html and consult.html when worker URL is placeholder.
-- No Stripe keys, webhook secrets, or ID documents stored in the repo.
-
-## What changed this turn
-
-- Confirmed gcloud present but unauthenticated.
-- Added this status note.
-- No secrets pushed.
-- No IAM changes.
-
-## Next operator actions
-
-1. Complete `gcloud auth login --no-launch-browser` and set the real project.
-2. Supply Stripe **test** key names/values to Secret Manager only (never git).
-3. Deploy worker (`gcloud builds submit` + `gcloud run deploy`) once auth succeeds.
-4. Replace placeholders in `pay.html` (`CREATE_CHECKOUT_SESSION_URL`, `STRIPE_PUBLISHABLE_KEY`) and `consult.html` (`INTAKE_URL`).
-5. Test with card 4242… in test mode.
-6. Live keys only after Stripe identity verification and explicit confirmation.
-
-Agent orders continue to require `confirm=true`.
+R = (W × C) ÷ T maintained.
