@@ -67,6 +67,42 @@ function readBody(req) {
   });
 }
 
+function processQueueItem(item) {
+  const source = item.source || 'website';
+  if (source === 'agent' && item.confirm !== true) {
+    const row = append('queue_refused', { reason: 'agent orders require confirm=true', source, confirm: false, charged: false });
+    return { ok: false, status: 'refused', reason: 'agent orders require confirm=true', charged: false, row };
+  }
+  const type = item.type || 'order';
+  const id = 'q_' + crypto.randomBytes(6).toString('hex');
+  const base = {
+    id,
+    type,
+    source,
+    confirm: item.confirm === true,
+    charged: false,
+    mode: 'dry_run',
+  };
+  if (type === 'order' || !type) {
+    const amount = Number(item.amount_cents);
+    if (!Number.isInteger(amount) || amount < 100) {
+      const row = append('queue_refused', Object.assign({ reason: 'amount_cents must be integer >= 100' }, base));
+      return { ok: false, status: 'invalid', reason: 'amount_cents must be integer >= 100', charged: false, row };
+    }
+    const row = append('queue_processed', Object.assign({
+      amount_cents: amount,
+      currency: item.currency || 'aud',
+      sku: item.sku || null,
+      email: item.email || null,
+      status: 'queued',
+    }, base));
+    return { ok: true, status: 'queued', charged: false, row };
+  }
+  // other types just queue
+  const row = append('queue_processed', Object.assign({ status: 'queued', note: 'type ' + type }, base));
+  return { ok: true, status: 'queued', charged: false, row };
+}
+
 const server = http.createServer(async (req, res) => {
   const parsed = url.parse(req.url, true);
   const path = parsed.pathname;
@@ -311,9 +347,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (path === '/queue/process') {
-    // Local dry-run queue processor stub
-    const row = append('queue_process', { note: 'dry-run queue tick', processed: 0, charged: false });
-    return send(res, 200, { ok: true, dry_run: true, processed: 0, note: 'no live queue; local stub', row });
+    const items = Array.isArray(body.items) ? body.items : [];
+    const results = items.map(processQueueItem);
+    const summary = {
+      total: results.length,
+      queued: results.filter(r => r.ok).length,
+      refused: results.filter(r => !r.ok).length,
+      charged: 0,
+      live_charges: false,
+    };
+    const row = append('queue_process', { ...summary, note: 'dry-run queue batch' });
+    return send(res, 200, { ok: true, dry_run: true, summary, results, charged: 0, row });
   }
 
   return send(res, 404, { error: 'not found' });
@@ -325,4 +369,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { validate, server };
+module.exports = { validate, server, processQueueItem };
