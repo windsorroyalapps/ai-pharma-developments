@@ -26,14 +26,18 @@
     }, 0);
     var aud = (cents / 100).toFixed(2);
     var last = rows.length ? (rows[rows.length - 1].event || 'unknown') : 'none';
-    var banner = 'DRY-RUN MODE ACTIVE — charged always forced to 0 — no live Stripe charges possible. GCP auth and Stripe Dashboard identity verification still required for live. Agent refusals enforced.';
+    var banner = 'DRY-RUN MODE ACTIVE — LIVE CHARGES BLOCKED — charged forced to 0 — no Stripe charges possible. Awaiting GCP login + Stripe Dashboard identity verification. Agent orders require confirm=true.';
     summary.textContent = banner + ' · ' + rows.length + ' local rows · agent ' + agent + ' · website ' + website + ' · confirmed ' + confirmed + ' · refused ' + refused + ' · charged ' + charged + ' · preview ' + aud + ' AUD · last: ' + last;
     list.textContent = rows.length ? JSON.stringify(rows.slice(-12), null, 2) : 'No local ledger rows yet. Dry-run mode active. Use the form above to record a preview row. No charges will ever be created from this page.';
   }
 
   window.apdRecordLedger = function (record) {
     var rows = load();
-    rows.push(Object.assign({ ts: new Date().toISOString(), charged: false, dry_run: true }, record, { charged: false }));
+    var safe = Object.assign({ ts: new Date().toISOString(), charged: false, dry_run: true, live_charges: false }, record);
+    safe.charged = false; // hard force
+    safe.dry_run = true;
+    safe.live_charges = false;
+    rows.push(safe);
     localStorage.setItem(KEY, JSON.stringify(rows.slice(-50)));
     render();
   };
@@ -44,7 +48,8 @@
   if (exportBtn) {
     exportBtn.addEventListener('click', function () {
       var lines = load().map(function (row) {
-        return JSON.stringify(Object.assign({}, row, { charged: false, dry_run: true }));
+        var safe = Object.assign({}, row, { charged: false, dry_run: true, live_charges: false });
+        return JSON.stringify(safe);
       }).join('\n');
       var blob = new Blob([lines + (lines ? '\n' : '')], { type: 'application/x-ndjson' });
       var a = document.createElement('a');

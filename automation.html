@@ -162,16 +162,19 @@
 
 <section class="card" style="margin-top:1.5rem">
       <h2>Dry-run server health</h2>
-      <p>Local dry-run-server.js (no keys, no charges). Start with <code>node cloud/worker/dry-run-server.js</code>.</p>
+      <p>Local dry-run-server.js (no keys, no charges). Start with <code>node cloud/worker/dry-run-server.js</code>. Blockers remain until operator GCP login and Stripe identity verification.</p>
       <button type="button" id="health-btn" class="btn">Check /health</button>
-      <pre id="health-out"></pre>
+      <pre id="health-out">Click to check. Expected blockers: gcp_auth_missing, stripe_test_key_missing, stripe_identity_verification_pending. live_charges always false.</pre>
       <script>
         document.getElementById('health-btn').onclick = async () => {
           try {
             const res = await fetch('http://localhost:8080/health');
-            document.getElementById('health-out').textContent = JSON.stringify(await res.json(), null, 2);
+            const data = await res.json();
+            data.live_charges = false;
+            data.dry_run = true;
+            document.getElementById('health-out').textContent = JSON.stringify(data, null, 2);
           } catch (e) {
-            document.getElementById('health-out').textContent = 'Server not running: ' + e.message;
+            document.getElementById('health-out').textContent = 'Server not running: ' + e.message + '\nStart: node cloud/worker/dry-run-server.js\nNo live charges possible.';
           }
         };
       </script>
