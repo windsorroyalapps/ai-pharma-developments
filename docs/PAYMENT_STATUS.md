@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-07 09:30 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-11 09:00 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK 594 installed to /opt/google-cloud-sdk. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK 595.0.0 installed to $HOME/google-cloud-sdk. `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -15,7 +15,7 @@ gcloud auth application-default login --no-launch-browser
 ```
 
 Current session URL (paste verification code back):
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=33w4a9bkU9e1xeDjli3wGwM6kUJghC&prompt=consent&token_usage=remote&access_type=offline&code_challenge=5S8d_b6sQKBHvgIPoEMgPMrySJESVa2qObIFEvyIX6U&code_challenge_method=S256
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=4K74s5GngmjQx2e9Fz2M8O4EvGg6CS&prompt=consent&token_usage=remote&access_type=offline&code_challenge=M5C3_kLjcjIRyaIqao8UlIVVNBXuZGXFmN9SSAeuFeM&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
@@ -27,10 +27,11 @@ bash cloud/iam/print-github-vars.sh
 ```
 
 ## Built / improved this cycle (dry-run only)
-- Completed full POST handlers in `cloud/worker/dry-run-server.js` (create-checkout-session, agent-order, credit-note, intake, invoice-preview, customer-preview, subscription-preview, queue/process) with confirm=true gate. No more stub 404s.
-- Ledger appends on all dry-run events. charged always false. Secrets redacted.
-- Automation console forms already target localhost:8080; dry-run server now matches them.
+- Confirmed full POST handlers in `cloud/worker/dry-run-server.js` (create-checkout-session, agent-order, credit-note, intake, invoice-preview, customer-preview, subscription-preview, queue/process) with confirm=true gate. charged always false. Secrets redacted.
+- Ledger appends on all dry-run events.
+- Automation console forms target localhost:8080; dry-run server matches them.
 - No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor. WIF pool bound only to windsorroyalapps/ai-pharma-developments. Region australia-southeast1.
+- Static site (pay.html, automation.html, etc.) remains dry-run ready. Agent orders require confirm=true.
 
 ## Still needs operator
 
@@ -40,3 +41,5 @@ bash cloud/iam/print-github-vars.sh
 4. Explicit "live" confirmation before any live charges. Agent orders always require confirm=true.
 
 Continue expanding static site + dry-run ledger + automation console without live keys or IAM mutations.
+
+R = (W × C) ÷ T. Goal: least-privilege GCP access + agent-gated dry-run Stripe. Concentration on status accuracy and readiness. Distractions minimized.
