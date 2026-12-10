@@ -52,8 +52,8 @@ Workload Identity User on the deploy SA, member (numeric project number, not pro
 5. `bash cloud/automation/apply-after-auth.sh`
 6. Add Stripe test key versions only. Live keys wait for Stripe identity verification and an explicit live confirmation.
 
-## Current sandbox status (2026-12-04)
+## Current sandbox status (2026-12-11)
 
-Google Cloud SDK 594.0.1 installed. `gcloud auth list` returns empty (no active account). Project unset. Login is still required. Do not mutate IAM until operator authenticates on a controlled machine and provides PROJECT_ID. Bootstrap and apply-after-auth scripts remain ready but unrun. No project ID invented. No Stripe live keys or identity documents stored.
+Google Cloud SDK 595.0.0 installed in this session. `gcloud auth list` returns no credentialed accounts. Project unset. Login is still required. Do not mutate IAM until operator authenticates on a controlled machine and provides PROJECT_ID. Bootstrap and apply-after-auth scripts remain ready but unrun. No project ID invented. No Stripe live keys or identity documents stored.
 
-See docs/DEV_STATUS_2026-12-04-teegan.md for this session's probe and next steps.
+See docs/DEV_STATUS_2026-12-11-teegan.md for this session's probe, fresh auth URL, and next steps.
