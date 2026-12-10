@@ -137,7 +137,7 @@ const server = http.createServer(async (req, res) => {
       customer_preview: true,
       subscription_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
-      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false.',
+      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Support queue endpoint active.',
       ledger: summarizeDir(),
       timestamp: new Date().toISOString(),
     });
@@ -359,6 +359,35 @@ const server = http.createServer(async (req, res) => {
     };
     const row = append('queue_process', { ...summary, note: 'dry-run queue batch' });
     return send(res, 200, { ok: true, dry_run: true, summary, results, charged: 0, row });
+  }
+
+  if (path === '/support') {
+    const blob = JSON.stringify(body || {});
+    if (/sk_(live|test)_|pk_live_|whsec_/.test(blob)) {
+      return send(res, 400, { error: 'do not send secrets in the request body' });
+    }
+    const { subject, message, email, source = 'website', confirm } = body || {};
+    if (source === 'agent' && confirm !== true) {
+      return send(res, 403, { error: 'agent orders require confirm=true' });
+    }
+    if (!subject || !message) {
+      return send(res, 400, { error: 'subject and message are required' });
+    }
+    if (String(message).length > 4000) {
+      return send(res, 400, { error: 'message too long' });
+    }
+    const id = 'sup_dry_' + crypto.randomBytes(6).toString('hex');
+    const row = append('support_ticket', {
+      id,
+      subject: String(subject).slice(0, 200),
+      message: String(message).slice(0, 4000),
+      email: email ? String(email).slice(0, 200) : null,
+      source,
+      confirm: confirm === true,
+      charged: false,
+      status: 'queued',
+    });
+    return send(res, 200, { ok: true, id, queued: true, charged: false, note: 'support ticket queued (dry-run, no charge)', row });
   }
 
   return send(res, 404, { error: 'not found' });
