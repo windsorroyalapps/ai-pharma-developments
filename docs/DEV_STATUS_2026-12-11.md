@@ -1,25 +1,47 @@
-# Dev status — 2026-12-11 (Teegan cycle)
+# Development status — 2026-12-11
 
-## Completed this cycle
+## Auth / GCP
 
-- Installed gcloud SDK in sandbox. Auth list empty — no credentialed accounts. Documented login blocker + URL in docs/PAYMENT_STATUS.md. IAM not mutated. No project IDs invented.
-- Confirmed dry-run-server.js and index.js enforce confirm=true for agent sources on all order/preview/intake paths. charged forced false. Secrets redacted via pattern.
-- Ledger.js summarizeDir tracks events, credit notes, intakes, refusals, charged=0.
-- automation.html already has customer, subscription, gate tester, health, ledger summary forms targeting localhost:8080.
-- pay.html local browser ledger active with charged=false force.
-- Tools/ scripts present for dry-run checks, agent orders, credit notes, etc.
+- `gcloud` installed in sandbox (SDK 595).
+- `gcloud auth list` returns **no credentialed accounts**.
+- Project is unset.
+- Per apd-gcp-access + gcloud skills: **stopped all IAM mutation**.
+- Next operator action: run the printed login flow, then set project.
 
-## Improvements applied
+### Login step (operator)
 
-- Updated PAYMENT_STATUS.md with current auth URL and status.
-- Prepared additional dry-run console forms (invoice-preview, credit-note) for next push if needed.
-- Worker code runs fully without keys or Stripe package in dry-run mode.
+```bash
+gcloud auth login --no-launch-browser
+gcloud auth application-default login --no-launch-browser
+gcloud config set project YOUR_REAL_PROJECT_ID
+gcloud config set compute/region australia-southeast1
+bash cloud/iam/bootstrap.sh
+```
 
-## Still needs operator
+Do not invent a project id. After login, re-run bootstrap (idempotent).
 
-- Complete gcloud auth login --no-launch-browser and provide PROJECT_ID.
-- Stripe identity verification + paste test key versions into Secret Manager (names only).
-- Set GitHub Actions variables after bootstrap.
-- Explicit "live" word before any live charges.
+## Site / worker (no live charges)
 
-No secrets committed. Agent orders require confirm=true. Live blocked.
+- Checkout, Google Pay bridge, consult intake, order ledger, credit-note preview, invoice-preview, agent-order, support queue all present.
+- Agent paths hard-require `confirm=true` (403 otherwise).
+- Dry-run forced when no `STRIPE_SECRET_KEY` or when live key present without `STRIPE_LIVE_OK=1`.
+- Local browser fallbacks on pay.html and consult.html when worker URL is placeholder.
+- No Stripe keys, webhook secrets, or ID documents stored in the repo.
+
+## What changed this turn
+
+- Confirmed gcloud present but unauthenticated.
+- Added this status note.
+- No secrets pushed.
+- No IAM changes.
+
+## Next operator actions
+
+1. Complete `gcloud auth login --no-launch-browser` and set the real project.
+2. Supply Stripe **test** key names/values to Secret Manager only (never git).
+3. Deploy worker (`gcloud builds submit` + `gcloud run deploy`) once auth succeeds.
+4. Replace placeholders in `pay.html` (`CREATE_CHECKOUT_SESSION_URL`, `STRIPE_PUBLISHABLE_KEY`) and `consult.html` (`INTAKE_URL`).
+5. Test with card 4242… in test mode.
+6. Live keys only after Stripe identity verification and explicit confirmation.
+
+Agent orders continue to require `confirm=true`.
