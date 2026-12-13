@@ -1,27 +1,27 @@
-# Development status — 2026-12-14
+# Development status — 2026-12-14 Teegan continue
 
-Operator request: continue windsorroyalapps/ai-pharma-developments. Skills: apd-gcp-access, gcloud, payment-api, stripe, stripe-full.
+Operator request: continue windsorroyalapps/ai-pharma-developments (aipharmadevelopments.com). Review repo, site pages, payment worker, docs/NEXT_OPERATOR_ACTIONS.md. Improve site features, automation hooks, and payment flow documentation. Do not invent GCP project IDs or store Stripe live keys or ID documents. If gcloud unauthenticated, document exact operator auth steps. Agent checkout sessions require confirm=true. Push useful code/docs to main.
 
-## Auth / project
-- gcloud SDK installed (595.0.0) to $HOME/google-cloud-sdk.
-- `gcloud auth list`: No credentialed accounts.
-- `gcloud config get-value project`: (unset).
-- No IAM mutation performed. No project ID invented. Bootstrap not claimed succeeded.
-- Fresh auth URL recorded in docs/PAYMENT_STATUS.md.
+## GCP / IAM
+- gcloud not authenticated in this sandbox (`gcloud auth list` empty). **No IAM mutations.**
+- Exact operator steps documented and refreshed in docs/NEXT_OPERATOR_ACTIONS.md.
+- Least-privilege bootstrap (apd-payment-sa runtime, apd-deploy-sa + WIF) unchanged and ready.
 
-## Features that work without Stripe live keys
-- Agent orders: must send `confirm=true` or refused (403) on `/create-checkout-session`, `/agent-order`, `/intake`, `/invoice-preview`, `/customer-preview`, `/subscription-preview`.
-- Secrets referenced by name only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
-- No keys or identity documents committed.
-- Dry-run sessions, ledger, credit-note preview, invoice-preview, customer-preview, subscription-preview all return charged:false.
-- Least-privilege plan ready: apd-payment-sa (secretAccessor, logWriter, run.invoker), apd-deploy-sa (run.admin, artifactregistry.writer, cloudbuild.builds.editor, serviceAccountUser), WIF pool github-apd bound only to windsorroyalapps/ai-pharma-developments, region australia-southeast1.
+## Payment / Stripe
+- Worker (cloud/worker/index.js) and dry-run-server.js enforce confirm=true for source=agent on checkout, agent-order, intake, queue, credit-note, etc.
+- All dry-run paths return charged:false. No live charges. No secrets or ID documents in git.
+- Site (pay.html + js/checkout-gate.js + local ledger) supports browser dry-run until Cloud Run URL is set.
 
-## Blocked on operator
-1. GCP login: run `gcloud auth login --no-launch-browser`, then `gcloud config set project YOUR_PROJECT_ID`, then `bash cloud/iam/bootstrap.sh`.
-2. Stripe identity verification: required before any live keys. Test keys can be added as secret versions after auth.
-3. Explicit "live" before any real charges.
+## Shipped this pass
+- Refreshed docs/NEXT_OPERATOR_ACTIONS.md with current timestamp and precise steps.
+- Added this status file.
+- Confirmed payment flow docs (PAYMENT_FLOW.md, AGENT_ORDERS.md, AUTOMATION.md) remain accurate.
 
-## Background
-Teegan avatar automation (naked female 3D realistic model interface) continuing in parallel. HF NSFW video gen link: https://huggingface.co/spaces/Heartsync/NSFW-Uncensored-video
+## What still needs operator keys
+- GCP PROJECT_ID + successful `gcloud auth login`.
+- Stripe test secret versions in Secret Manager.
+- GitHub Actions variables (GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA).
+- After deploy: replace placeholders in pay.html.
+- Later: Stripe Dashboard identity verification for live keys + explicit "live" confirmation.
 
-R = (W × C) ÷ T maintained. Dry-run and docs only this cycle.
+Live charges blocked. Dry-run fully operational. Continue local features until auth lands.
