@@ -9,6 +9,8 @@
 const http = require('http');
 const crypto = require('crypto');
 const url = require('url');
+const fs = require('fs');
+const pathMod = require('path');
 const { append, summarizeDir, recent } = require('./ledger');
 const { buildCreditNote, CATALOG } = require('./credit-note');
 
@@ -67,6 +69,25 @@ function readBody(req) {
   });
 }
 
+function recentSupportTickets(limit) {
+  const dir = process.env.APD_LEDGER_DIR;
+  const tickets = [];
+  if (!dir || !fs.existsSync(dir)) return tickets;
+  try {
+    const files = fs.readdirSync(dir).filter(n => n.endsWith('.jsonl'));
+    for (const f of files) {
+      const lines = fs.readFileSync(pathMod.join(dir, f), 'utf8').split('\n').filter(Boolean);
+      for (const line of lines) {
+        try {
+          const row = JSON.parse(line);
+          if (row.event === 'support_ticket') tickets.push(row);
+        } catch (e) {}
+      }
+    }
+  } catch (e) {}
+  return tickets.slice(-limit);
+}
+
 function processQueueItem(item) {
   const source = item.source || 'website';
   if (source === 'agent' && item.confirm !== true) {
@@ -98,7 +119,6 @@ function processQueueItem(item) {
     }, base));
     return { ok: true, status: 'queued', charged: false, row };
   }
-  // other types just queue
   const row = append('queue_processed', Object.assign({ status: 'queued', note: 'type ' + type }, base));
   return { ok: true, status: 'queued', charged: false, row };
 }
@@ -159,6 +179,19 @@ const server = http.createServer(async (req, res) => {
     const limit = Number(url.parse(req.url, true).query.limit || 20);
     return send(res, 200, { ok: true, dry_run: true, charged: false, entries: recent(null, limit) });
   }
+  if (req.method === 'GET' && path === '/support/queue') {
+    const limit = Number(parsed.query.limit || 20);
+    const tickets = recentSupportTickets(limit);
+    return send(res, 200, {
+      ok: true,
+      dry_run: true,
+      live_charges: false,
+      charged: false,
+      count: tickets.length,
+      tickets,
+      note: 'Dry-run support queue listing. No charges. Agent tickets require confirm=true at creation.',
+    });
+  }
 
   if (req.method === 'GET' && path === '/stats') {
     const summary = summarizeDir();
@@ -169,10 +202,10 @@ const server = http.createServer(async (req, res) => {
     const intakes = [];
     try {
       const dir = process.env.APD_LEDGER_DIR;
-      if (dir && require('fs').existsSync(dir)) {
-        const files = require('fs').readdirSync(dir).filter(n => n.endsWith('.jsonl'));
+      if (dir && fs.existsSync(dir)) {
+        const files = fs.readdirSync(dir).filter(n => n.endsWith('.jsonl'));
         for (const f of files) {
-          const lines = require('fs').readFileSync(require('path').join(dir, f), 'utf8').split('\n').filter(Boolean);
+          const lines = fs.readFileSync(pathMod.join(dir, f), 'utf8').split('\n').filter(Boolean);
           for (const line of lines.slice(-50)) {
             try {
               const row = JSON.parse(line);
@@ -352,14 +385,12 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-
   if (path === '/quote') {
     const { sku, email, source = 'website', confirm, description } = body || {};
     if (source === 'agent' && confirm !== true) {
       return send(res, 403, { error: 'agent orders require confirm=true' });
     }
     if (!sku) return send(res, 400, { error: 'sku required' });
-    // simple catalog lookup (mirrors build-quote.js)
     const catalog = [
       { sku: 'consult-30', amount_cents: 15000 },
       { sku: 'scoping', amount_cents: 45000 },

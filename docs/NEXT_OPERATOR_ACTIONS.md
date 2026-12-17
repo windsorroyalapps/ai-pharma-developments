@@ -1,4 +1,4 @@
-# Next operator actions — 2026-12-18 09:15 AEDT
+# Next operator actions — 2026-12-18 09:36 AEDT
 
 ## Immediate (required for GCP privileges)
 
@@ -51,4 +51,4 @@ Sandbox gcloud is unauthenticated. No IAM mutations performed. Exact operator st
 
 ## Recheck
 
-Next recheck: 2026-12-18 10:15 AEDT. Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js with new /quote, automation.html) are fully usable now.
+Next recheck: 2026-12-18 10:36 AEDT. Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js with GET /support/queue, readiness.js) are fully usable now.
