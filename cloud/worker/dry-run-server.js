@@ -9,7 +9,7 @@
 const http = require('http');
 const crypto = require('crypto');
 const url = require('url');
-const { append, summarizeDir } = require('./ledger');
+const { append, summarizeDir, recent } = require('./ledger');
 const { buildCreditNote, CATALOG } = require('./credit-note');
 
 const PORT = Number(process.env.PORT || 8080);
@@ -155,6 +155,11 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && path === '/ledger/summary') {
     return send(res, 200, summarizeDir());
   }
+  if (req.method === 'GET' && path === '/ledger/recent') {
+    const limit = Number(url.parse(req.url, true).query.limit || 20);
+    return send(res, 200, { ok: true, dry_run: true, charged: false, entries: recent(null, limit) });
+  }
+
   if (req.method === 'GET' && path === '/stats') {
     const summary = summarizeDir();
     return send(res, 200, { ok: true, dry_run: true, live_charges: false, summary, note: 'stats' });

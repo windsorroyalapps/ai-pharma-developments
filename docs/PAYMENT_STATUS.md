@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-18 09:15 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-18 09:20 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.0). `gcloud auth list` returns empty array (no credentialed accounts). Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.0). `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -25,19 +25,16 @@ bash cloud/iam/print-github-vars.sh
 
 ## Built / improved this cycle (dry-run only)
 
-- Added POST `/quote` to `cloud/worker/dry-run-server.js` (catalog SKU lookup, confirm=true gate for agent source, ledger append, charged always false).
-- Added matching dry-run quote form to `automation.html` (select SKU, source, confirm checkbox).
-- Existing confirm=true gates, ledger, queues, customer/subscription/invoice previews remain intact.
-- No secrets or ID documents stored. Live charges still blocked. Runtime SA never granted Owner/Editor. WIF pool bound only to windsorroyalapps/ai-pharma-developments. Region australia-southeast1.
-- Static site remains dry-run ready. Agent orders require confirm=true.
+- Enhanced `cloud/worker/ledger.js` with `recent()` helper for latest entries (never charged).
+- Added GET `/ledger/recent` to `cloud/worker/dry-run-server.js` (limit query param, charged always false).
+- Improved `automation.html` local console: summary + recent entries table (dry-run server).
+- Existing confirm=true gates, ledger, queues, quote, invoice-preview, customer-preview, subscription-preview, support all operational without keys.
+- Agent orders require `confirm=true`. Website orders always allowed. charged always false in dry-run.
 
-## Still needs operator
+## Blocked on operator
+1. GCP login + PROJECT_ID
+2. bootstrap + GitHub Actions vars (GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA)
+3. Stripe test key versions into Secret Manager (after login)
+4. Stripe identity verification before any live keys or charges. Explicit "live" confirmation required.
 
-1. gcloud auth login (no-launch-browser) on a machine that can complete the flow. Reply with PROJECT_ID only.
-2. Stripe Dashboard: finish identity verification. Paste test keys only into Secret Manager (names: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key). Never commit values.
-3. After bootstrap: set GitHub Actions vars GCP_PROJECT_ID, GCP_REGION=australia-southeast1, GCP_WIF_PROVIDER, GCP_DEPLOY_SA.
-4. Explicit "live" confirmation before any live charges. Agent orders always require confirm=true.
-
-Continue expanding static site + dry-run ledger + automation console without live keys or IAM mutations.
-
-R = (W × C) ÷ T. Goal: least-privilege GCP access + agent-gated dry-run Stripe. Concentration on status accuracy and readiness. Distractions minimized.
+All features remain dry-run. No live charges. No secret values committed.

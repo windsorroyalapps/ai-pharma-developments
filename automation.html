@@ -29,10 +29,12 @@
     <h1>Automation & Agent Features</h1>
     <p class="lead">Backend automation for orders, payments, and fulfillment. Agent-gated with confirm=true. Integrates with Stripe, Cloud Run, Secret Manager, and Pub/Sub.</p>
     <section class="card" style="margin-top:1.5rem">
-      <h2>Local Dry-run Ledger Summary</h2>
-      <p>Hits the dry-run worker at <code>http://localhost:8080/ledger/summary</code>. Start the server with <code>APD_LEDGER_DIR=./ledger node cloud/worker/dry-run-server.js</code>.</p>
+      <h2>Local Dry-run Ledger</h2>
+      <p>Hits the dry-run worker at <code>http://localhost:8080/ledger/summary</code> and <code>/ledger/recent</code>. Start with <code>APD_LEDGER_DIR=./ledger node cloud/worker/dry-run-server.js</code>.</p>
       <button type="button" id="ledger-btn" class="btn btn-secondary">Refresh summary</button>
+      <button type="button" id="recent-btn" class="btn btn-secondary" style="margin-left:0.5rem">Load recent</button>
       <pre id="ledger-out">loading…</pre>
+      <div id="recent-out" style="margin-top:1rem"></div>
       <script>
         async function loadLedger() {
           try {
@@ -42,7 +44,24 @@
             document.getElementById('ledger-out').textContent = 'Server not running: ' + e.message;
           }
         }
+        async function loadRecent() {
+          try {
+            const res = await fetch('http://localhost:8080/ledger/recent?limit=15');
+            const data = await res.json();
+            const el = document.getElementById('recent-out');
+            if (!data.entries || !data.entries.length) {
+              el.innerHTML = '<p>No recent entries.</p>';
+              return;
+            }
+            el.innerHTML = '<h3>Recent entries (dry-run, charged=false)</h3><table style="width:100%;border-collapse:collapse"><thead><tr><th>Time</th><th>Event</th><th>Status</th><th>Amount</th><th>SKU</th></tr></thead><tbody>' +
+              data.entries.map(e => `<tr><td>${e.ts||''}</td><td>${e.event||''}</td><td>${e.status||''}</td><td>${e.amount_cents||''}</td><td>${e.sku||''}</td></tr>`).join('') +
+              '</tbody></table>';
+          } catch (e) {
+            document.getElementById('recent-out').textContent = 'Server not running: ' + e.message;
+          }
+        }
         document.getElementById('ledger-btn').onclick = loadLedger;
+        document.getElementById('recent-btn').onclick = loadRecent;
         loadLedger();
       </script>
     </section>

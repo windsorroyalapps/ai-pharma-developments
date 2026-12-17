@@ -59,4 +59,24 @@ function summarizeDir(dir) {
   };
 }
 
-module.exports = { append, summarizeDir, readJsonl };
+
+function recent(dir, limit = 20) {
+  const root = dir || process.env.APD_LEDGER_DIR;
+  if (!root || !fs.existsSync(root)) return [];
+  const files = fs.readdirSync(root).filter((name) => name.endsWith('.jsonl'));
+  const rows = files.flatMap((name) => readJsonl(path.join(root, name)));
+  return rows
+    .sort((a, b) => (b.ts || '').localeCompare(a.ts || ''))
+    .slice(0, Math.min(limit, 100))
+    .map(r => ({
+      ts: r.ts,
+      event: r.event,
+      status: r.status || (r.ok === false ? 'refused' : 'ok'),
+      amount_cents: r.amount_cents || null,
+      sku: r.sku || null,
+      charged: false,
+      source: r.source || null,
+    }));
+}
+
+module.exports = { append, summarizeDir, readJsonl, recent };
