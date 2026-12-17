@@ -347,6 +347,39 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+
+  if (path === '/quote') {
+    const { sku, email, source = 'website', confirm, description } = body || {};
+    if (source === 'agent' && confirm !== true) {
+      return send(res, 403, { error: 'agent orders require confirm=true' });
+    }
+    if (!sku) return send(res, 400, { error: 'sku required' });
+    // simple catalog lookup (mirrors build-quote.js)
+    const catalog = [
+      { sku: 'consult-30', amount_cents: 15000 },
+      { sku: 'scoping', amount_cents: 45000 },
+      { sku: 'support', amount_cents: 25000 },
+      { sku: 'careflow-setup', amount_cents: 35000 },
+      { sku: 'retainer', amount_cents: 100000 },
+      { sku: 'ops-retainer', amount_cents: 75000 },
+    ];
+    const item = catalog.find(c => c.sku === sku);
+    if (!item) return send(res, 400, { error: 'unknown sku' });
+    const id = 'qt_dry_' + crypto.randomBytes(6).toString('hex');
+    const row = append('quote_preview', {
+      id,
+      sku,
+      amount_cents: item.amount_cents,
+      currency: 'aud',
+      email: email || null,
+      source,
+      confirm: confirm === true,
+      description: description || null,
+      charged: false,
+    });
+    return send(res, 200, { ok: true, id, dry_run: true, charged: false, amount_cents: item.amount_cents, note: 'quote preview only', row });
+  }
+
   if (path === '/queue/process') {
     const items = Array.isArray(body.items) ? body.items : [];
     const results = items.map(processQueueItem);
