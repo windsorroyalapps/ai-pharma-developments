@@ -72,5 +72,11 @@
     "order_id": "ord_sample_001",
     "note": "Dry-run fulfillment after payment",
     "source": "website"
+  },
+  {
+    "type": "customer_preview",
+    "email": "preview@example.com",
+    "name": "Dry Run Customer",
+    "source": "website"
   }
 ]

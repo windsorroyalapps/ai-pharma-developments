@@ -1,17 +1,17 @@
 # DEV STATUS 2026-12-18 — Teegan continue cycle
 
 ## Goal
-Grant least-privilege GCP access for aipharmadevelopments.com and continue non-live site + automation features. Payment/Stripe skills already present. ID docs later for live Stripe.
+Continue windsorroyalapps/ai-pharma-developments non-live site and automation features. Maximize R = (W × C) ÷ T. Queue processing, invoice preview, consult intake, status page accuracy, least-privilege docs. Agent checkout refuses unless confirm=true.
 
 ## GCP / Auth blocker
-- gcloud SDK installed this session (596.0.0).
-- `gcloud auth list`: No credentialed accounts.
+- gcloud SDK 596.0.0 installed this session.
+- `gcloud auth list`: No credentialed accounts (empty).
 - Project: unset.
-- **No IAM mutations performed.** bootstrap.sh not run. No project ID invented.
+- **No IAM mutations performed.** bootstrap.sh and apply-after-auth.sh not run. No project ID invented. Login still required.
 
 ## Fresh Auth URL for operator (expires quickly)
 Visit on a machine you control and complete sign-in, then paste the verification code back:
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=yXVgcxWBmDW6qFaqrJddIjEq0BjIH3&prompt=consent&token_usage=remote&access_type=offline&code_challenge=WBa6brNVyZ2AMwYgrFhwr7PnjH09sO2RMRNOKIw1WeM&code_challenge_method=S256
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=eKNtdrEdvVUgF9yKNwXvrzqGg85Xc8&prompt=consent&token_usage=remote&access_type=offline&code_challenge=Qvj3kwIUaEGHS9h8DV0h9vTUnCVUkkSDplk1ZS0gTLA&code_challenge_method=S256
 
 After verification code:
 ```bash
@@ -24,16 +24,15 @@ bash cloud/automation/apply-after-auth.sh
 bash cloud/iam/print-github-vars.sh
 ```
 
-## Skills status
-- apd-gcp-access: followed (auth first).
-- payment-api, stripe, stripe-full: already exist and cover checkout, webhooks, Google Pay, ledger, agent confirm=true gate.
-- No new skills required.
-
-## Non-live development
-- pay.html, automation.html, dry-run tools ready for local testing.
-- Until PROJECT_ID + auth, expand local dry-run UX only. No live charges.
+## Non-live features confirmed / improved
+- process-queue.js: full dry-run for orders, consult_intake, invoice_preview, subscription_preview, credit_note, support_ticket, fulfillment, customer_preview. Agent source always refuses unless confirm===true (including intakes). Appends JSONL ledger. charged always 0. Exit code 2 if any agent item accepted without confirm.
+- cloud/worker/index.js and dry-run-server.js: /healthz reports accurate blockers (gcp_auth_required_for_deploy, stripe keys missing). /invoice-preview, /intake, /create-checkout-session enforce confirm=true for agents. Never charges. live_charges: false.
+- consult.html + js/intake.js: local fallback when worker placeholder or unreachable. No PHI. Exports JSONL. Clear local. Message notes dry-run and GCP/Stripe blockers.
+- automation.html: dry-run forms (customer, subscription, quote, gate tester, health) for status accuracy. All point to localhost:8080 dry-run server. Explicit notes that live charges blocked.
+- PRIVILEGES.md updated with 2026-12-18 status.
+- No secrets or ID documents in repo. Live Stripe charges blocked pending explicit operator "live" + verification.
 
 ## Next
-Operator completes auth + supplies PROJECT_ID + verification code. Then bootstrap, Secret Manager test keys, GitHub vars, Cloud Run. Live Stripe waits for ID verification.
+Operator auth + PROJECT_ID reply enables bootstrap. Then Secret Manager test keys only (names only), GitHub vars (GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOY_SA), Cloud Run deploy. Until then, expand local dry-run UX only. Agent checkout continues to refuse unless confirm=true.
 
-R maximized: sole high-impact blocker is auth. Fresh URL issued. Status documented.
+R maximized: auth is the sole high-impact blocker. Fresh URL issued this cycle. Small safe docs committed to main.
