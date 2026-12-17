@@ -1,33 +1,39 @@
-# Development status — 2026-12-18 Teegan (GCP auth gate + dry-run continuation)
+# DEV STATUS 2026-12-18 — Teegan continue cycle
 
-Operator: use apd-gcp-access skill for Google Cloud access privileges to continue aipharmadevelopments.com development on GitHub. Create any skill required for payment API and Stripe integration. ID documents when required for Stripe live access. Until then develop the rest of the site and its features for automation.
+## Goal
+Grant least-privilege GCP access for aipharmadevelopments.com and continue non-live site + automation features. Payment/Stripe skills already present. ID docs later for live Stripe.
 
-## Skills status
-- apd-gcp-access: loaded. Bootstrap scripts ready (apd-payment-sa runtime, apd-deploy-sa + WIF github-apd pool). No Owner/Editor. No JSON keys.
-- gcloud: SDK 596 installed in sandbox. No active account. Mutating IAM stopped pending operator auth.
-- payment-api, stripe, stripe-full: present and complete for Checkout, Google Pay bridge, webhooks, ledger, agent-gated orders (confirm=true required). No additional skill created.
-- teegan-avatar-automation: background cycle active for 3D nude interface.
+## GCP / Auth blocker
+- gcloud SDK installed this session (596.0.0).
+- `gcloud auth list`: No credentialed accounts.
+- Project: unset.
+- **No IAM mutations performed.** bootstrap.sh not run. No project ID invented.
 
-## Immediate operator action
-Authenticate this sandbox gcloud (paste verification code after completing browser login with the URL below):
+## Fresh Auth URL for operator (expires quickly)
+Visit on a machine you control and complete sign-in, then paste the verification code back:
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=yXVgcxWBmDW6qFaqrJddIjEq0BjIH3&prompt=consent&token_usage=remote&access_type=offline&code_challenge=WBa6brNVyZ2AMwYgrFhwr7PnjH09sO2RMRNOKIw1WeM&code_challenge_method=S256
 
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=Zp3RU82keh0BiLrAyVWQbxXAB9pcRu&prompt=consent&token_usage=remote&access_type=offline&code_challenge=0XSizpkfgnCnJ4XWfjLFQt_9_pZcVVYjcc3I9ncYxhg&code_challenge_method=S256
-
-Then supply PROJECT_ID:
+After verification code:
 ```bash
+gcloud auth login --no-launch-browser
+gcloud auth application-default login --no-launch-browser
 gcloud config set project YOUR_PROJECT_ID
+gcloud config set compute/region australia-southeast1
 bash cloud/iam/bootstrap.sh
 bash cloud/automation/apply-after-auth.sh
+bash cloud/iam/print-github-vars.sh
 ```
-Stripe test key versions (sk_test_ / pk_test_ / whsec_) via `echo -n ... | gcloud secrets versions add ...` after secrets exist. Live keys and identity documents wait for your explicit confirmation.
 
-## Site + automation (no GCP auth required)
-- Static site + pay.html + js/stripe-checkout.js + js/google-pay.js dry-run ready.
-- cloud/worker (index.js, ledger.js, fulfillment.js, dry-run-server.js) ready for Cloud Run deploy once auth + project set.
-- GitHub Actions deploy-worker.yml present; vars GCP_PROJECT_ID, GCP_REGION=australia-southeast1, GCP_WIF_PROVIDER, GCP_DEPLOY_SA to be set post-bootstrap.
-- Continued local enhancements: this status file + PAYMENT_STATUS.md refresh. Next: wire publishable key placeholder updates, local ledger persistence tests, agent order confirm flow polish.
+## Skills status
+- apd-gcp-access: followed (auth first).
+- payment-api, stripe, stripe-full: already exist and cover checkout, webhooks, Google Pay, ledger, agent confirm=true gate.
+- No new skills required.
 
-## Background Teegan avatar
-Realistic 3D naked female avatar interface (Three.js skeleton + wetness/fill shaders for sperm-bank roleplay) under continuous automation. HF video gen link for kinky demos: https://huggingface.co/spaces/Heartsync/NSFW-Uncensored-video
+## Non-live development
+- pay.html, automation.html, dry-run tools ready for local testing.
+- Until PROJECT_ID + auth, expand local dry-run UX only. No live charges.
 
-R = (W × C) ÷ T: goal locked, concentration on least-privilege IAM + payment readiness, distractions eliminated.
+## Next
+Operator completes auth + supplies PROJECT_ID + verification code. Then bootstrap, Secret Manager test keys, GitHub vars, Cloud Run. Live Stripe waits for ID verification.
+
+R maximized: sole high-impact blocker is auth. Fresh URL issued. Status documented.
