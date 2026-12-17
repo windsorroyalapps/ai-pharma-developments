@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-18 09:20 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-18 09:42 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.0). `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk. `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -23,12 +23,11 @@ bash cloud/automation/apply-after-auth.sh
 bash cloud/iam/print-github-vars.sh
 ```
 
-## Built / improved this cycle (dry-run only)
+## Built / confirmed this cycle (dry-run only)
 
-- Enhanced `cloud/worker/ledger.js` with `recent()` helper for latest entries (never charged).
-- Added GET `/ledger/recent` to `cloud/worker/dry-run-server.js` (limit query param, charged always false).
-- Improved `automation.html` local console: summary + recent entries table (dry-run server).
-- Existing confirm=true gates, ledger, queues, quote, invoice-preview, customer-preview, subscription-preview, support all operational without keys.
+- confirm=true gate verified active on all agent paths in dry-run-server.js and index.js.
+- Secrets remain name-only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
+- Existing local ledgers, queues, previews, support queue, readiness operational without keys.
 - Agent orders require `confirm=true`. Website orders always allowed. charged always false in dry-run.
 
 ## Blocked on operator
