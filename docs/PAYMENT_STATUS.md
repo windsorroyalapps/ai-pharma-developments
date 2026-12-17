@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-14 09:00 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-18 09:00 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 595.0.0). `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.0). `gcloud auth list` empty (no credentialed accounts). Project unset. **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -15,7 +15,7 @@ gcloud auth application-default login --no-launch-browser
 ```
 
 Current session attempt produced this URL (paste verification code back on operator machine):
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=SXbl2tmNv3FfVmivaryMaViWYLWJ1C&prompt=consent&token_usage=remote&access_type=offline&code_challenge=-l-krACdbdTrBHuADzNSJQ7pMm-vwuxQqg7-_fc84pE&code_challenge_method=S256
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=Zp3RU82keh0BiLrAyVWQbxXAB9pcRu&prompt=consent&token_usage=remote&access_type=offline&code_challenge=0XSizpkfgnCnJ4XWfjLFQt_9_pZcVVYjcc3I9ncYxhg&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
