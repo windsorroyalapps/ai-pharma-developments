@@ -22,10 +22,19 @@ Responsive public website for **AI Pharma Developments**, focused on human-super
 - Support form (mailto draft)
 - SEO + Organization JSON-LD
 - **Payments**: Stripe Checkout + Google Pay (via Stripe gateway)
-  - Frontend: `pay.html`, `js/stripe-checkout.js`, `js/google-pay.js`
-  - Backend: `cloud/worker` (Cloud Run) for session creation + signed webhooks
+  - Frontend: `pay.html` (with catalog SKU selector), `js/stripe-checkout.js`, `js/google-pay.js`, `js/checkout-gate.js`, `js/pay-ledger.js`
+  - Backend: `cloud/worker` (Cloud Run + dry-run-server.js) for session creation + signed webhooks
   - Secrets: Google Secret Manager (never committed)
-  - Live mode gated on Stripe identity verification (ID docs)
+  - Live mode gated on Stripe identity verification (ID docs) + gcloud auth
+
+## Development status (2026-12-18)
+
+- All payment flows are **dry-run only**. No live charges created.
+- Agent checkout rows and orders require `confirm=true`. Enforced in frontend gate and backend.
+- gcloud is not authenticated in the current sandbox. No IAM mutations performed. No project ID invented.
+- Live Stripe keys not present. Do not commit secrets or ID documents.
+- Catalog SKU selector added to pay.html for improved dry-run testing. Prefills from `?sku=` query.
+- Local dry-run server (`node cloud/worker/dry-run-server.js`) and browser ledger available for testing without keys.
 
 ## Technical structure
 
@@ -46,7 +55,7 @@ Open http://127.0.0.1:4173/
 
 ```bash
 cd cloud/worker
-# set STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET via Secret Manager
+# set STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET via Secret Manager after operator auth
 gcloud builds submit --tag REGION-docker.pkg.dev/PROJECT/apd-repo/apd-payment-worker:latest
 gcloud run deploy apd-payment-worker --image ... --region ... --service-account apd-payment-sa@...
 ```
@@ -56,11 +65,12 @@ Then update `window.CREATE_CHECKOUT_SESSION_URL` and `window.STRIPE_PUBLISHABLE_
 ## Validation
 
 ```bash
-node --check js/site.js js/stripe-checkout.js js/google-pay.js
+node --check js/site.js js/stripe-checkout.js js/google-pay.js js/checkout-gate.js
 ```
 
 ## Skills / automation
 
-- `gcp-access` skill: least-privilege IAM, WIF, Secret Manager, deploy posture
+- `apd-gcp-access` + `gcloud` skills: least-privilege IAM, WIF, Secret Manager, deploy posture (auth required)
 - `stripe-full` + `payment-api` + `stripe` skills: Checkout, webhooks, Google Pay, agent-gated orders
 - Agent outbound orders require explicit `confirm=true`
+- Future: multi-currency, subscriptions once live keys + identity verification complete
