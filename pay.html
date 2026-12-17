@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pay | AI Pharma Developments</title>
-  <meta name="description" content="Pay AI Pharma Developments securely with Stripe Checkout or Google Pay." />
+  <meta name="description" content="Pay AI Pharma Developments securely with Stripe Checkout or Google Pay. Dry-run mode active." />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <script src="https://js.stripe.com/v3/"></script>
@@ -27,14 +27,20 @@
   </header>
 
   <main class="container" style="padding:3rem 0">
-    <div class="eyebrow">Secure payments</div>
+    <div class="eyebrow">Secure payments · Dry-run</div>
     <h1>Checkout</h1>
-    <p class="lead">Pay invoices or deposits for AI Pharma Developments services. Stripe Checkout (card + Google Pay) or direct Google Pay token.</p>
+    <p class="lead">Pay invoices or deposits for AI Pharma Developments services. Currently in local dry-run mode (no live charges). Stripe Checkout (card + Google Pay) ready when keys and Cloud Run are configured.</p>
 
     <div class="grid-2" style="margin-top:1.5rem">
       <section class="card">
         <h2>Payment details</h2>
         <form id="pay-form" style="margin-top:1rem">
+          <label>
+            Service / SKU (optional)
+            <select id="sku" name="sku">
+              <option value="">Custom amount</option>
+            </select>
+          </label>
           <label>
             Amount (AUD)
             <input id="amount" name="amount" type="number" min="1" step="0.01" value="100.00" required />
@@ -59,12 +65,12 @@
             confirm=true — required for agent orders. Unchecked agent orders are refused and never charged.
           </label>
           <p class="form-note">
-            Mode: <strong id="pay-mode">TEST</strong>.
-            Live keys + Cloud Run worker required for production charges.
+            Mode: <strong id="pay-mode">LOCAL DRY-RUN</strong>.
+            No live charges. GCP auth + Stripe identity verification required for production.
           </p>
           <div style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem">
             <button type="button" id="stripe-pay-button" class="btn btn-primary" style="width:100%">
-              Pay with Stripe Checkout
+              Pay with Stripe Checkout (dry-run)
             </button>
             <div id="google-pay-button" style="min-height:48px"></div>
           </div>
@@ -75,7 +81,7 @@
       <section class="card">
         <h2>How payments & agent orders work</h2>
         <p>
-          Customer checkouts use Stripe-hosted pages (PCI-compliant). Google Pay tokens route through Stripe gateway when configured.
+          Customer checkouts use Stripe-hosted pages (PCI-compliant) when live. Google Pay tokens route through Stripe gateway when configured.
           Authorized agent-executed orders remain confirmation-gated (<code>confirm=true</code>).
         </p>
         <ul style="color:var(--muted);padding-left:1.1rem">
@@ -86,13 +92,13 @@
           <li>Support: <a href="support.html">Customer Support</a></li>
         </ul>
         <p style="margin-top:1rem;font-size:0.9rem;color:var(--muted)">
-          Secrets live in Google Secret Manager. Never commit keys. Stripe account verification (ID docs) required before live mode.
+          Secrets live in Google Secret Manager. Never commit keys. Stripe account verification (ID docs) required before live mode. Current environment: no gcloud auth, no live keys.
         </p>
       </section>
     </div>
     <section class="card" style="margin-top:1.5rem">
       <h2>Local payment ledger</h2>
-      <p>Browser-only dry-run rows. Nothing is charged. Secret-looking values are not stored.</p>
+      <p>Browser-only dry-run rows. Nothing is charged. Secret-looking values are not stored. Agent rows require confirm=true.</p>
       <p id="pay-ledger-summary" role="status">No local ledger rows yet.</p>
       <pre id="pay-ledger" style="white-space:pre-wrap"></pre>
       <button class="btn" id="pay-ledger-export" type="button">Export JSONL</button>
@@ -107,10 +113,36 @@
     </div>
   </footer>
   <script src="js/site.js"></script>
+  <script src="js/catalog.js"></script>
   <script>
     // Override these after Cloud Run deploy
     window.STRIPE_PUBLISHABLE_KEY = 'pk_test_placeholder';
     window.CREATE_CHECKOUT_SESSION_URL = 'https://YOUR-CLOUD-RUN-URL/create-checkout-session';
+
+    // Populate SKU dropdown and handle prefill
+    (function() {
+      const skuSelect = document.getElementById('sku');
+      const amountInput = document.getElementById('amount');
+      const descInput = document.getElementById('description');
+      const catalog = window.APD_CATALOG || [];
+      catalog.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.sku;
+        opt.textContent = item.name + ' ($' + (item.amount_cents / 100).toFixed(2) + ' AUD)';
+        skuSelect.appendChild(opt);
+      });
+      function applySku(sku) {
+        const item = catalog.find(c => c.sku === sku);
+        if (item) {
+          skuSelect.value = sku;
+          amountInput.value = (item.amount_cents / 100).toFixed(2);
+          descInput.value = item.name;
+        }
+      }
+      skuSelect.addEventListener('change', () => applySku(skuSelect.value));
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('sku')) applySku(params.get('sku'));
+    })();
   </script>
   <script src="js/checkout-gate.js"></script>
   <script src="js/stripe-checkout.js"></script>
