@@ -1,4 +1,4 @@
-# Next operator actions — 2026-12-25 09:14 AEDT
+# Next operator actions — 2026-12-24 22:38 UTC
 
 ## Immediate (required for GCP privileges)
 
@@ -49,6 +49,12 @@ Sandbox gcloud is unauthenticated (SDK 596.0.2 present, auth list empty). No IAM
 - Complete identity verification in Stripe Dashboard (you supply ID documents there only).
 - Only after verification + explicit operator "live" confirmation switch to live keys and set STRIPE_LIVE_OK=1 on the worker.
 
+## This cycle (2026-12-24 Teegan)
+
+- Refreshed `js/readiness.js` checked_at + blockers (SDK version, no auth).
+- Refreshed `cloud/worker/dry-run-server.js` health_cycle note; support queue, ledger, confirm=true gate unchanged and active.
+- Agent orders still require confirm=true. Live charges remain blocked.
+
 ## Recheck
 
-Next recheck: after operator auth. Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js health/readiness, process-queue.js, consult intake fallback) are fully usable now.
+Next recheck: after operator auth (or next hourly cycle). Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js health/readiness/support queue, process-queue.js, consult intake fallback) are fully usable now.
