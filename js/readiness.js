@@ -3,11 +3,11 @@
   var board = {
     live_charges: false,
     confirm_gate: true,
-    checked_at: '2026-12-18T09:36:00+11:00',
+    checked_at: '2026-12-24T22:37:00Z',
     secret_names: ['stripe-secret-key', 'stripe-webhook-secret', 'stripe-publishable-key'],
     github_actions_vars: ['GCP_PROJECT_ID', 'GCP_REGION', 'GCP_WIF_PROVIDER', 'GCP_DEPLOY_SA'],
     blockers: [
-      'gcloud auth required: SDK installed in sandbox, gcloud auth list empty, project unset. Operator runs gcloud auth login --no-launch-browser on controlled machine, then provides real PROJECT_ID. Do not invent IDs. IAM not mutated.',
+      'gcloud auth required: SDK 596.0.2 present in sandbox, gcloud auth list empty, project unset. Operator runs gcloud auth login --no-launch-browser on controlled machine, then provides real PROJECT_ID. Do not invent IDs. IAM not mutated.',
       'GitHub Actions vars unset: GCP_PROJECT_ID, GCP_REGION=australia-southeast1, GCP_WIF_PROVIDER, GCP_DEPLOY_SA. Deploy workflow skips without them.',
       'Secret Manager versions missing: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key (test keys only after operator pastes).',
       'Stripe Dashboard identity verification still required before any live keys. Do not store ID documents in git or skills.'
