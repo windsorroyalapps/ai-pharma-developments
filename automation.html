@@ -276,9 +276,10 @@
     </section>
 
 <section class="card" style="margin-top:1.5rem">
-      <h2>Dry-run server health</h2>
+      <h2>Dry-run server health & readiness</h2>
       <p>Local dry-run-server.js (no keys, no charges). Start with <code>node cloud/worker/dry-run-server.js</code>. Blockers remain until operator GCP login and Stripe identity verification.</p>
       <button type="button" id="health-btn" class="btn">Check /health</button>
+      <button type="button" id="readiness-btn" class="btn" style="margin-left:0.5rem">Check /readiness</button>
       <pre id="health-out">Click to check. Expected blockers: gcp_auth_missing, stripe_test_key_missing, stripe_identity_verification_pending. live_charges always false.</pre>
       <script>
         document.getElementById('health-btn').onclick = async () => {
@@ -290,6 +291,47 @@
             document.getElementById('health-out').textContent = JSON.stringify(data, null, 2);
           } catch (e) {
             document.getElementById('health-out').textContent = 'Server not running: ' + e.message + '\nStart: node cloud/worker/dry-run-server.js\nNo live charges possible.';
+          }
+        };
+        document.getElementById('readiness-btn').onclick = async () => {
+          try {
+            const res = await fetch('http://localhost:8080/readiness');
+            document.getElementById('health-out').textContent = JSON.stringify(await res.json(), null, 2);
+          } catch (e) {
+            document.getElementById('health-out').textContent = 'Server not running: ' + e.message;
+          }
+        };
+      </script>
+    </section>
+
+    <section class="card" style="margin-top:1.5rem">
+      <h2>Dry-run Support Ticket</h2>
+      <p>Queue a support ticket. Never charges. Agent source requires confirm=true.</p>
+      <form id="support-form">
+        <label>Subject <input type="text" name="subject" required /></label><br>
+        <label>Message <textarea name="message" rows="3" required></textarea></label><br>
+        <label>Email <input type="email" name="email" /></label><br>
+        <label>Source <select name="source"><option value="website">website</option><option value="agent">agent</option></select></label><br>
+        <label><input type="checkbox" name="confirm" /> confirm=true (required for agent)</label><br>
+        <button type="submit">Queue Ticket</button>
+      </form>
+      <pre id="support-out"></pre>
+      <script>
+        document.getElementById('support-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const body = {
+            subject: fd.get('subject'),
+            message: fd.get('message'),
+            email: fd.get('email') || null,
+            source: fd.get('source'),
+            confirm: fd.get('confirm') === 'on'
+          };
+          try {
+            const res = await fetch('http://localhost:8080/support', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+            document.getElementById('support-out').textContent = JSON.stringify(await res.json(), null, 2);
+          } catch (err) {
+            document.getElementById('support-out').textContent = 'Server not running: ' + err.message;
           }
         };
       </script>
