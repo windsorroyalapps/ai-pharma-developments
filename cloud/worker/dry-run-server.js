@@ -371,8 +371,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (path === '/customer-preview') {
-    const order = validate(body); // wait, original uses body
-    // keep original logic
     const { email, name, source, confirm } = body || {};
     if (source === 'agent' && confirm !== true) {
       return send(res, 403, { error: 'agent orders require confirm=true' });
