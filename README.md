@@ -27,7 +27,7 @@ Responsive public website for **AI Pharma Developments**, focused on human-super
   - Secrets: Google Secret Manager (never committed)
   - Live mode gated on Stripe identity verification (ID docs) + gcloud auth
 
-## Development status (2026-12-18)
+## Development status (2026-12-25)
 
 - All payment flows are **dry-run only**. No live charges created.
 - Agent checkout rows and orders require `confirm=true`. Enforced in frontend gate and backend.
@@ -35,6 +35,7 @@ Responsive public website for **AI Pharma Developments**, focused on human-super
 - Live Stripe keys not present. Do not commit secrets or ID documents.
 - Catalog SKU selector added to pay.html for improved dry-run testing. Prefills from `?sku=` query.
 - Local dry-run server (`node cloud/worker/dry-run-server.js`) and browser ledger available for testing without keys.
+- Consult intake local fallback operational. Cloud Run worker routes (healthz, readiness, quote, intake, ledger, agent-order) dry-run ready.
 
 ## Technical structure
 
