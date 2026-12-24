@@ -162,6 +162,35 @@ const server = http.createServer(async (req, res) => {
       timestamp: new Date().toISOString(),
     });
   }
+  if (req.method === 'GET' && path === '/readiness') {
+    return send(res, 200, {
+      ok: true,
+      dry_run: true,
+      live_charges: false,
+      confirm_gate: true,
+      charged_always_false: true,
+      blockers: [
+        { id: 'gcp_auth_missing', description: 'No credentialed gcloud account. Project unset. IAM not mutated.', action: 'Operator: gcloud auth login --no-launch-browser' },
+        { id: 'stripe_test_key_missing', description: 'No Stripe test keys in Secret Manager', action: 'After GCP auth, add versions for stripe-secret-key, stripe-webhook-secret, stripe-publishable-key' },
+        { id: 'stripe_identity_verification_pending', description: 'Stripe identity verification not complete', action: 'Complete in Stripe Dashboard. Live blocked until operator says live' }
+      ],
+      features: {
+        catalog: true,
+        quote: true,
+        intake: true,
+        credit_note: true,
+        invoice_preview: true,
+        subscription_preview: true,
+        customer_preview: true,
+        support_ticket: true,
+        support_queue: true,
+        ledger: true,
+        agent_confirm_gate: true
+      },
+      note: 'All operational in dry-run. No live charges possible.',
+      timestamp: new Date().toISOString()
+    });
+  }
   if (req.method === 'GET' && path === '/catalog') {
     return send(res, 200, {
       ok: true,

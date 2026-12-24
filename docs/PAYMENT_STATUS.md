@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-25 09:09 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-25 09:15 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,12 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK 596.0.2 installed to $HOME/google-cloud-sdk. `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
-
-Auth login URL printed this cycle (interactive, cannot complete in sandbox):
-```
-https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=XWGsH6AOolGVJPJzxkoU26S2gY0o3k&prompt=consent&token_usage=remote&access_type=offline&code_challenge=a040-i33dlMfzMLqHQMVh3k3WSUWdduELXiu1GWxZTg&code_challenge_method=S256
-```
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.2). `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -34,8 +29,9 @@ bash cloud/iam/print-github-vars.sh
 - Secrets remain name-only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
 - Existing local ledgers, queues, previews, support queue, readiness, catalog, quote, intake, credit-note, subscription-preview, customer-preview operational without keys.
 - Agent orders require `confirm=true`. Website orders always allowed. charged always false in dry-run.
-- Keyless dry-run-server.js exposes /healthz, /create-checkout-session, /agent-order, /quote, /intake, /credit-note, /invoice-preview, /subscription-preview, /customer-preview, /ledger/summary, /support/queue, /stats, /queues/summary (new this cycle).
-- Queue processor and ledger remain append-only, never charge.
+- Keyless dry-run-server.js exposes /healthz, /create-checkout-session, /agent-order, /quote, /intake, /credit-note, /invoice-preview, /subscription-preview, /customer-preview, /ledger/summary, /support/queue, /stats, /readiness.
+- Added /readiness endpoint summarizing blockers and feature flags.
+- Automation console updated with readiness check and support ticket form.
 
 ## Blocked on operator
 1. GCP login + PROJECT_ID
