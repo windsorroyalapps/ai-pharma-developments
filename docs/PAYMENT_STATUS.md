@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-25 09:15 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-25 09:14 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -25,13 +25,13 @@ bash cloud/iam/print-github-vars.sh
 
 ## Built / confirmed this cycle (dry-run only)
 
-- confirm=true gate verified active on all agent paths in dry-run-server.js and index.js.
+- Enhanced worker health endpoint note with cycle timestamp and explicit auth blocker.
+- Improved pay.html local ledger banner (charged forced false, local-only emphasis).
+- Strengthened consult intake fallback message (no ID documents, GCP auth pending).
+- Added explicit confirm=true gate status note in automation.html.
+- confirm=true gate remains active on all agent paths. charged always false.
 - Secrets remain name-only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
-- Existing local ledgers, queues, previews, support queue, readiness, catalog, quote, intake, credit-note, subscription-preview, customer-preview operational without keys.
-- Agent orders require `confirm=true`. Website orders always allowed. charged always false in dry-run.
-- Keyless dry-run-server.js exposes /healthz, /create-checkout-session, /agent-order, /quote, /intake, /credit-note, /invoice-preview, /subscription-preview, /customer-preview, /ledger/summary, /support/queue, /stats, /readiness.
-- Added /readiness endpoint summarizing blockers and feature flags.
-- Automation console updated with readiness check and support ticket form.
+- All dry-run features (ledger, queues, previews, support, readiness, catalog, quote, intake) operational without keys.
 
 ## Blocked on operator
 1. GCP login + PROJECT_ID

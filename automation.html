@@ -250,6 +250,7 @@
 <section class="card" style="margin-top:1.5rem">
       <h2>Confirm=true gate tester (dry-run)</h2>
       <p>Agent orders without confirm=true are refused. Website orders always allowed. No charges created.</p>
+      <p style="font-size:0.9rem;color:var(--muted)">Gate status: agent without confirm=true is always refused. charged forced false. Live charges blocked pending GCP auth and Stripe identity verification.</p>
       <button type="button" id="gate-test-agent-no" class="btn">Test agent WITHOUT confirm (should refuse)</button>
       <button type="button" id="gate-test-agent-yes" class="btn">Test agent WITH confirm=true (should accept)</button>
       <button type="button" id="gate-test-website" class="btn">Test website (always allow)</button>

@@ -26,7 +26,7 @@
     }, 0);
     var aud = (cents / 100).toFixed(2);
     var last = rows.length ? (rows[rows.length - 1].event || 'unknown') : 'none';
-    var banner = 'DRY-RUN MODE ACTIVE — LIVE CHARGES BLOCKED — charged forced to 0 — no Stripe charges possible. Awaiting GCP login + Stripe Dashboard identity verification. Agent orders require confirm=true.';
+    var banner = 'DRY-RUN MODE ACTIVE — LIVE CHARGES BLOCKED — charged forced to false — no Stripe charges possible. Awaiting GCP login + Stripe Dashboard identity verification. Agent orders require confirm=true. Ledger is local-only.';
     summary.textContent = banner + ' · ' + rows.length + ' local rows · agent ' + agent + ' · website ' + website + ' · confirmed ' + confirmed + ' · refused ' + refused + ' · charged ' + charged + ' · preview ' + aud + ' AUD · last: ' + last;
     list.textContent = rows.length ? JSON.stringify(rows.slice(-12), null, 2) : 'No local ledger rows yet. Dry-run mode active. Use the form above to record a preview row. No charges will ever be created from this page.';
   }
