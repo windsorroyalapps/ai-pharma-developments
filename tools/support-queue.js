@@ -51,8 +51,8 @@ const summary = {
   refused,
   charged: 0,
   file: outFile,
-  dry_run: true,
-  recheck_note: '2026-11-06 09:35 AEDT - no gcloud auth, no IAM mutation, confirm=true gate active',
+  dry_run: true, readiness_ts: new Date().toISOString(),
+  recheck_note: '2026-12-25 09:35 AEDT - no gcloud auth, no IAM mutation, confirm=true gate active, live charges blocked',
 };
 console.log(JSON.stringify(summary));
 if (accepted < 1) process.exit(1);
