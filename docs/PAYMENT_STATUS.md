@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-25 09:14 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-25 09:42 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -25,13 +25,11 @@ bash cloud/iam/print-github-vars.sh
 
 ## Built / confirmed this cycle (dry-run only)
 
-- Enhanced worker health endpoint note with cycle timestamp and explicit auth blocker.
-- Improved pay.html local ledger banner (charged forced false, local-only emphasis).
-- Strengthened consult intake fallback message (no ID documents, GCP auth pending).
-- Added explicit confirm=true gate status note in automation.html.
-- confirm=true gate remains active on all agent paths. charged always false.
+- Confirmed gcloud 596.0.2 installed, no credentialed accounts, project unset. Zero IAM changes.
+- Agent orders continue to require confirm=true or are refused (worker + process-queue + client gate).
 - Secrets remain name-only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
-- All dry-run features (ledger, queues, previews, support, readiness, catalog, quote, intake) operational without keys.
+- All dry-run features (ledger, queues, previews, support, readiness, catalog, quote, intake, credit notes, subscription/customer previews) operational without keys.
+- Least-privilege plan ready: apd-payment-sa, apd-deploy-sa, WIF pool github-apd bound only to windsorroyalapps/ai-pharma-developments, region australia-southeast1.
 
 ## Blocked on operator
 1. GCP login + PROJECT_ID
