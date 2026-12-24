@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-18 09:42 AEDT (Teegan cycle)
+# Payment and GCP status — 2026-12-25 09:00 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -6,7 +6,7 @@ Identity documents stay out of git. Complete Stripe ID verification in Dashboard
 
 ## Blocker
 
-Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk. `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
+Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.2). `gcloud auth list` returns no credentialed accounts. Project unset (`gcloud config get-value project` = unset). **IAM not mutated.** `cloud/iam/bootstrap.sh` not run. No project ID invented.
 
 **Authenticate now (operator machine):**
 ```bash
@@ -27,8 +27,9 @@ bash cloud/iam/print-github-vars.sh
 
 - confirm=true gate verified active on all agent paths in dry-run-server.js and index.js.
 - Secrets remain name-only: stripe-secret-key, stripe-webhook-secret, stripe-publishable-key.
-- Existing local ledgers, queues, previews, support queue, readiness operational without keys.
+- Existing local ledgers, queues, previews, support queue, readiness, catalog, quote, intake, credit-note, subscription-preview, customer-preview operational without keys.
 - Agent orders require `confirm=true`. Website orders always allowed. charged always false in dry-run.
+- Keyless dry-run-server.js exposes /healthz, /create-checkout-session, /agent-order, /quote, /intake, /credit-note, /invoice-preview, /subscription-preview, /customer-preview, /ledger/summary, /support/queue, /stats.
 
 ## Blocked on operator
 1. GCP login + PROJECT_ID
@@ -36,4 +37,4 @@ bash cloud/iam/print-github-vars.sh
 3. Stripe test key versions into Secret Manager (after login)
 4. Stripe identity verification before any live keys or charges. Explicit "live" confirmation required.
 
-All features remain dry-run. No live charges. No secret values committed.
+All features remain dry-run. No live charges. No secret values committed. No IAM mutations this cycle.
