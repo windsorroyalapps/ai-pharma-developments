@@ -203,7 +203,19 @@ function processItem(item) {
 
 const items = load(input);
 const results = items.map((item) => {
-  const row = { ts: new Date().toISOString(), ...processItem(item) };
+  const processed = processItem(item);
+  const event = processed.ok
+    ? (processed.status === 'preview' ? 'queue_preview' : 'queue_processed')
+    : 'queue_refused';
+  const row = {
+    ts: new Date().toISOString(),
+    event,
+    source: item.source || 'website',
+    confirm: item.confirm === true,
+    charged: false,
+    live_charges: false,
+    ...processed,
+  };
   append(row);
   return row;
 });
@@ -217,6 +229,8 @@ const summary = {
   refused: results.filter((r) => !r.ok).length,
   charged: 0,
   live_charges: false,
+  dry_run: true,
+  confirm_gate: true,
 };
 console.log(JSON.stringify({ summary, results }, null, 2));
 if (results.some((r) => r.source === 'agent' && r.ok && r.confirm !== true)) process.exit(2);
