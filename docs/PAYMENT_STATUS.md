@@ -1,4 +1,4 @@
-# Payment and GCP status — 2026-12-25 09:42 AEDT (Teegan cycle)
+# Payment and GCP status — 2027-01-01 09:00 AEDT (Teegan cycle)
 
 Skills in use: `apd-gcp-access`, `gcloud`, `payment-api`, `stripe`, `stripe-full`. No new skill required for payment API or Stripe.
 
@@ -13,6 +13,9 @@ Sandbox: gcloud SDK installed to $HOME/google-cloud-sdk (version 596.0.2). `gclo
 gcloud auth login --no-launch-browser
 gcloud auth application-default login --no-launch-browser
 ```
+
+Auth URL generated this cycle (complete on your machine):
+https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=Z5fCoisCT0QSsvKylN8Q50zrsCT56V&prompt=consent&token_usage=remote&access_type=offline&code_challenge=KTsWwuxWwfnMADDrSHoJjE9J6LEya3q2XMj0Wn-0pMA&code_challenge_method=S256
 
 After auth succeeds, reply with PROJECT_ID only, then run:
 ```bash
