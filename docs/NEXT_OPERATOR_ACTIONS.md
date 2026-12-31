@@ -1,4 +1,4 @@
-# Next operator actions — 2026-12-31 22:15 UTC
+# Next operator actions — 2027-01-01 09:19 AEDT
 
 ## Immediate (required for GCP privileges)
 

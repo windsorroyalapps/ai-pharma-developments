@@ -227,10 +227,12 @@ const summary = {
   queued: results.filter((r) => r.ok && r.status === 'queued').length,
   previews: results.filter((r) => r.ok && r.status === 'preview').length,
   refused: results.filter((r) => !r.ok).length,
+  agent_refused: results.filter((r) => r.source === 'agent' && !r.ok && (r.reason || '').includes('confirm')).length,
   charged: 0,
   live_charges: false,
   dry_run: true,
   confirm_gate: true,
+  note: 'Agent orders and agent consult_intake refuse unless confirm===true. Never charges.',
 };
 console.log(JSON.stringify({ summary, results }, null, 2));
 if (results.some((r) => r.source === 'agent' && r.ok && r.confirm !== true)) process.exit(2);

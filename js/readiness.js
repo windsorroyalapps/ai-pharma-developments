@@ -3,7 +3,7 @@
   var board = {
     live_charges: false,
     confirm_gate: true,
-    checked_at: '2026-12-24T22:37:00Z',
+    checked_at: '2027-01-01T09:19:00Z',
     secret_names: ['stripe-secret-key', 'stripe-webhook-secret', 'stripe-publishable-key'],
     github_actions_vars: ['GCP_PROJECT_ID', 'GCP_REGION', 'GCP_WIF_PROVIDER', 'GCP_DEPLOY_SA'],
     blockers: [
@@ -22,5 +22,5 @@
     li.textContent = item;
     list.appendChild(li);
   });
-  live.textContent = 'Checked ' + board.checked_at + '. live_charges=' + board.live_charges + '. Agent checkout refuses unless confirm=true. Region default australia-southeast1. Dry-run fully ready (support queue listing, ledger, invoice preview, consult intake). No live charges. GCP auth, GitHub Actions vars, and Stripe test keys in Secret Manager still required.';
+  live.textContent = 'Checked ' + board.checked_at + '. live_charges=' + board.live_charges + '. Agent checkout refuses unless confirm=true. Region default australia-southeast1. Dry-run fully ready (support queue listing, ledger, invoice preview, consult intake, queue processing). No live charges. GCP auth, GitHub Actions vars, and Stripe test keys in Secret Manager still required.';
 })();
