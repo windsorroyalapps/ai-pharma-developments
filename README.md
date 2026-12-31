@@ -12,6 +12,7 @@ Responsive public website for **AI Pharma Developments**, focused on human-super
 - Resources: https://aipharmadevelopments.com/resources.html
 - Customer support: https://aipharmadevelopments.com/support.html
 - Pay: https://aipharmadevelopments.com/pay.html
+- Consult: https://aipharmadevelopments.com/consult.html
 - GitHub Pages fallback: https://windsorroyalapps.github.io/ai-pharma-developments/
 
 ## Current site scope
@@ -26,16 +27,17 @@ Responsive public website for **AI Pharma Developments**, focused on human-super
   - Backend: `cloud/worker` (Cloud Run + dry-run-server.js) for session creation + signed webhooks
   - Secrets: Google Secret Manager (never committed)
   - Live mode gated on Stripe identity verification (ID docs) + gcloud auth
+- **Consult intake**: local fallback + Cloud Run `/intake` (agent source requires confirm=true)
 
-## Development status (2026-12-25)
+## Development status (2027-01-01)
 
-- All payment flows are **dry-run only**. No live charges created.
-- Agent checkout rows and orders require `confirm=true`. Enforced in frontend gate and backend.
-- gcloud is not authenticated in the current sandbox. No IAM mutations performed. No project ID invented.
+- All payment and intake flows are **dry-run only**. No live charges created.
+- Agent checkout rows, orders, and consult intake require `confirm=true`. Enforced in frontend gate and backend.
+- gcloud is not installed / no credentialed account in the current sandbox. No IAM mutations performed. No project ID invented.
 - Live Stripe keys not present. Do not commit secrets or ID documents.
-- Catalog SKU selector added to pay.html for improved dry-run testing. Prefills from `?sku=` query.
+- Catalog SKU selector on pay.html. Prefills from `?sku=` query.
 - Local dry-run server (`node cloud/worker/dry-run-server.js`) and browser ledger available for testing without keys.
-- Consult intake local fallback operational. Cloud Run worker routes (healthz, readiness, quote, intake, ledger, agent-order) dry-run ready.
+- Consult intake local fallback operational with export/clear. Agent source now gated. Cloud Run worker routes (healthz, readiness, quote, intake, ledger, agent-order, credit-note, invoice-preview) dry-run ready.
 
 ## Technical structure
 
@@ -66,7 +68,7 @@ Then update `window.CREATE_CHECKOUT_SESSION_URL` and `window.STRIPE_PUBLISHABLE_
 ## Validation
 
 ```bash
-node --check js/site.js js/stripe-checkout.js js/google-pay.js js/checkout-gate.js
+node --check js/site.js js/stripe-checkout.js js/google-pay.js js/checkout-gate.js js/intake.js
 ```
 
 ## Skills / automation

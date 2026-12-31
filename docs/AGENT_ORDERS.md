@@ -24,4 +24,6 @@ Do not store identity documents in this repo.
 
 `POST {CLOUD_RUN}/intake` with `source: "agent"` also requires `confirm: true`.
 
-Local check: `node tools/consult-intake-check.js`
+Frontend: pay.html and consult.html enforce the same confirm=true checkbox for agent source before posting.
+
+Local check: `node tools/consult-intake-check.js` (if present) or browser localStorage fallback.

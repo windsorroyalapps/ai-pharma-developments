@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Book a consult | AI Pharma Developments</title>
-  <meta name="description" content="Request a scoping consult with AI Pharma Developments." />
+  <meta name="description" content="Request a scoping consult with AI Pharma Developments. Dry-run mode. Agent source requires confirm=true." />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="canonical" href="https://aipharmadevelopments.com/consult.html" />
@@ -22,9 +22,9 @@
     </div>
   </header>
   <main class="container" style="padding:3rem 0">
-    <div class="eyebrow">Automation-ready intake</div>
+    <div class="eyebrow">Automation-ready intake · Dry-run</div>
     <h1>Request a consult</h1>
-    <p class="lead">Describe the decision, evidence, and timeline. Posts to the Cloud Run intake endpoint when deployed. If the worker URL is still a placeholder or unreachable, the request is saved in this browser and an email draft opens.</p>
+    <p class="lead">Describe the decision, evidence, and timeline. Posts to the Cloud Run intake endpoint when deployed. If the worker URL is still a placeholder or unreachable, the request is saved in this browser and an email draft opens. Agent source requires confirm=true (no charge possible in dry-run).</p>
     <section class="card" style="margin-top:1.5rem;max-width:40rem">
       <form id="consult-form">
         <label>Name<input name="name" required></label>
@@ -32,7 +32,18 @@
         <label>Organization<input name="org"></label>
         <label>Preferred window<input name="when" placeholder="e.g. week of 13 Oct AEST"></label>
         <label>Decision / workflow<textarea name="need" required placeholder="What should get better, who reviews it, what evidence exists."></textarea></label>
-        <p class="form-note">No PHI, credentials, or export-controlled data.</p>
+        <label>
+          Source
+          <select id="intake-source" name="source">
+            <option value="website">Website</option>
+            <option value="agent">Agent (confirm=true required)</option>
+          </select>
+        </label>
+        <label>
+          <input id="intake-confirm" name="confirm" type="checkbox" value="true" />
+          confirm=true — required for agent source. Unchecked agent requests are refused.
+        </label>
+        <p class="form-note">No PHI, credentials, or export-controlled data. Dry-run only. No live charges. GCP auth pending.</p>
         <button class="btn btn-primary" type="submit">Submit request</button>
         <button class="btn" type="button" id="consult-export">Export local intake</button>
         <button class="btn" type="button" id="consult-clear">Clear local intake</button>

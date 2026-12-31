@@ -31,6 +31,8 @@
       'Email: ' + payload.email,
       'Org: ' + payload.org,
       'Window: ' + payload.when,
+      'Source: ' + (payload.source || 'website'),
+      'Confirm: ' + (payload.confirm === true ? 'true' : 'false'),
       '',
       payload.need,
       '',
@@ -43,12 +45,20 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    var source = form.source ? form.source.value : 'website';
+    var confirmChecked = form.confirm && form.confirm.checked;
+    if (source === 'agent' && !confirmChecked) {
+      show('Agent source requires confirm=true. Request refused. No charge.');
+      return;
+    }
     var payload = {
       name: form.name.value,
       email: form.email.value,
       org: form.org.value,
       when: form.when.value,
-      need: form.need.value
+      need: form.need.value,
+      source: source,
+      confirm: confirmChecked === true
     };
     var saved = saveLocal(payload);
     var endpoint = window.INTAKE_URL || '';
