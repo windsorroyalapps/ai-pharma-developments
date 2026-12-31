@@ -1,4 +1,4 @@
-# Next operator actions — 2027-01-01 09:19 AEDT
+# Next operator actions — 2027-01-01 09:36 AEDT
 
 ## Immediate (required for GCP privileges)
 
@@ -58,5 +58,8 @@ Dry-run paths extended this cycle:
 - process-queue event tagging (`queue_processed` / `queue_preview` / `queue_refused`)
 - sample-queue covers refused agent support ticket + careflow order
 - site ledger, health/readiness, support-queue, consult intake, credit notes all usable without keys
+- readiness endpoint now reports last_recheck timestamp
 
 Payment skills (`payment-api`, `stripe`, `stripe-full`) and `apd-gcp-access` are active. Site continues in dry-run. Provide PROJECT_ID + test keys to proceed with Cloud Run deploy and Secret Manager versions.
+
+Last recheck: 2027-01-01 09:36 AEDT (UTC 2026-12-31T22:36Z). Auth still missing.

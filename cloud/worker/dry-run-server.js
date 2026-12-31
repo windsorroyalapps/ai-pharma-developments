@@ -17,6 +17,7 @@ const { queueSummary } = require('./queues-summary');
 
 const PORT = Number(process.env.PORT || 8080);
 const ALLOWED = ['aud'];
+const LAST_RECHECK = '2027-01-01T09:36:00+11:00';
 
 function validate(body) {
   const blob = JSON.stringify(body || {});
@@ -158,9 +159,10 @@ const server = http.createServer(async (req, res) => {
       customer_preview: true,
       subscription_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
-      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2027-01-01T22:10Z Teegan. queues-summary + automation console wired.',
+      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2027-01-01 09:36 AEDT Teegan. readiness last_recheck added.',
       ledger: summarizeDir(),
-      health_cycle: '2027-01-01-teegan-continue2',
+      health_cycle: '2027-01-01-teegan-recheck',
+      last_recheck: LAST_RECHECK,
       timestamp: new Date().toISOString(),
     });
   }
@@ -171,6 +173,7 @@ const server = http.createServer(async (req, res) => {
       live_charges: false,
       confirm_gate: true,
       charged_always_false: true,
+      last_recheck: LAST_RECHECK,
       blockers: [
         { id: 'gcp_auth_missing', description: 'No credentialed gcloud account. Project unset. IAM not mutated.', action: 'Operator: gcloud auth login --no-launch-browser' },
         { id: 'stripe_test_key_missing', description: 'No Stripe test keys in Secret Manager', action: 'After GCP auth, add versions for stripe-secret-key, stripe-webhook-secret, stripe-publishable-key' },
@@ -189,7 +192,7 @@ const server = http.createServer(async (req, res) => {
         ledger: true,
         agent_confirm_gate: true
       },
-      note: 'All operational in dry-run. No live charges possible.',
+      note: 'All operational in dry-run. No live charges possible. last_recheck reported.',
       timestamp: new Date().toISOString()
     });
   }
