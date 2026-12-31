@@ -78,5 +78,22 @@
     "email": "preview@example.com",
     "name": "Dry Run Customer",
     "source": "website"
+  },
+  {
+    "type": "support_ticket",
+    "email": "agent-support@example.com",
+    "subject": "Agent ticket without confirm",
+    "body": "Must be refused by confirm gate",
+    "source": "agent",
+    "confirm": false
+  },
+  {
+    "type": "order",
+    "sku": "careflow-setup",
+    "amount_cents": 25000,
+    "currency": "aud",
+    "email": "ops@example.com",
+    "source": "website",
+    "confirm": true
   }
 ]
