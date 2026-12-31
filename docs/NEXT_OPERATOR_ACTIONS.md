@@ -1,10 +1,10 @@
-# Next operator actions — 2026-12-30 22:15 AEDT
+# Next operator actions — 2027-01-01 09:15 AEDT
 
 ## Immediate (required for GCP privileges)
 
-Sandbox gcloud is unauthenticated (SDK 596.0.2 installed this session, auth list empty). No IAM mutations performed. Exact operator steps:
+Sandbox gcloud is unauthenticated (SDK 596.0.2 installed, auth list empty). No IAM mutations performed. Exact operator steps:
 
-1. On a machine you control (or paste the code back here if using this session):
+1. On a machine you control:
    ```bash
    gcloud auth login --no-launch-browser
    gcloud auth application-default login --no-launch-browser
@@ -12,7 +12,7 @@ Sandbox gcloud is unauthenticated (SDK 596.0.2 installed this session, auth list
    Complete the browser flow and paste the verification code when prompted.
 
    Current login URL (expires quickly; regenerate if needed):
-   https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=F2aNNtBzGjwTQeuA5wDFa3KrOPbwSr&prompt=consent&token_usage=remote&access_type=offline&code_challenge=6MsVqWAjp7HMpxCOLthGpfBVw4UuzHz8Otpa_ALE4Gw&code_challenge_method=S256
+   https://accounts.google.com/o/oauth2/auth?response_type=code&client_id=32555940559.apps.googleusercontent.com&redirect_uri=https%3A%2F%2Fsdk.cloud.google.com%2Fauthcode.html&scope=openid+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fuserinfo.email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fappengine.admin+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fsqlservice.login+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcompute+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Faccounts.reauth&state=IiGU5V23I4njc4lsEdpo9i0qSvLYoe&prompt=consent&token_usage=remote&access_type=offline&code_challenge=6jAH0knETffzR5idg-q5MEz-BH2iLffkr3ISFV-N-4s&code_challenge_method=S256
 
 2. Reply in chat with **PROJECT_ID only** (no codes, no keys, no ID documents).
 
@@ -54,6 +54,6 @@ Sandbox gcloud is unauthenticated (SDK 596.0.2 installed this session, auth list
 
 ## Recheck / current status
 
-Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js health/readiness, process-queue.js, support-queue.js, consult intake fallback) are fully usable now.
+Sandbox has no credentialed gcloud account — IAM mutations blocked. Agent checkout sessions require confirm=true. Live charges remain blocked until operator says live. Dry-run paths (site ledger, dry-run-server.js health/readiness, process-queue.js, support-queue.js, consult intake fallback, new /queues/summary) are fully usable now.
 
 Payment skills (payment-api, stripe, stripe-full) and apd-gcp-access are active. Site continues in dry-run. Provide PROJECT_ID + test keys to proceed with Cloud Run deploy and Secret Manager versions.

@@ -13,6 +13,7 @@ const fs = require('fs');
 const pathMod = require('path');
 const { append, summarizeDir, recent } = require('./ledger');
 const { buildCreditNote, CATALOG } = require('./credit-note');
+const { queueSummary } = require('./queues-summary');
 
 const PORT = Number(process.env.PORT || 8080);
 const ALLOWED = ['aud'];
@@ -157,7 +158,7 @@ const server = http.createServer(async (req, res) => {
       customer_preview: true,
       subscription_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
-      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2026-12-24T22:37Z Teegan.',
+      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2027-01-01T22:10Z Teegan. queues-summary endpoint added.',
       ledger: summarizeDir(),
       health_cycle: '2026-12-24-teegan',
       timestamp: new Date().toISOString(),
@@ -208,6 +209,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && path === '/ledger/recent') {
     const limit = Number(url.parse(req.url, true).query.limit || 20);
     return send(res, 200, { ok: true, dry_run: true, charged: false, entries: recent(null, limit) });
+  }
+  if (req.method === 'GET' && path === '/queues/summary') {
+    return send(res, 200, queueSummary());
   }
   if (req.method === 'GET' && path === '/support/queue') {
     const limit = Number(parsed.query.limit || 20);
