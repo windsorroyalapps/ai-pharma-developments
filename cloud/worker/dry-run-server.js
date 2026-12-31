@@ -158,9 +158,9 @@ const server = http.createServer(async (req, res) => {
       customer_preview: true,
       subscription_preview: true,
       blockers: ['gcp_auth_missing', 'stripe_test_key_missing', 'stripe_identity_verification_pending'],
-      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2027-01-01T22:10Z Teegan. queues-summary endpoint added.',
+      note: 'Dry-run only. LIVE CHARGES BLOCKED. No live charges until operator GCP login and Stripe Dashboard identity verification complete. confirm=true gate enforced for agents. charged always false. Auth blocker: no credentialed gcloud account. Cycle 2027-01-01T22:10Z Teegan. queues-summary + automation console wired.',
       ledger: summarizeDir(),
-      health_cycle: '2026-12-24-teegan',
+      health_cycle: '2027-01-01-teegan-continue2',
       timestamp: new Date().toISOString(),
     });
   }

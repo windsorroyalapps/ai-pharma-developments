@@ -67,6 +67,23 @@
     </section>
 
     <section class="card" style="margin-top:1.5rem">
+      <h2>Queues Summary (dry-run)</h2>
+      <p>Hits <code>GET /queues/summary</code> on the local dry-run worker. Confirms confirm=true gate and charged:false across queues. No live charges.</p>
+      <button type="button" id="queues-btn" class="btn btn-secondary">Load queues summary</button>
+      <pre id="queues-out">click to load</pre>
+      <script>
+        document.getElementById('queues-btn').onclick = async function() {
+          try {
+            const res = await fetch('http://localhost:8080/queues/summary');
+            document.getElementById('queues-out').textContent = JSON.stringify(await res.json(), null, 2);
+          } catch (e) {
+            document.getElementById('queues-out').textContent = 'Server not running: ' + e.message;
+          }
+        };
+      </script>
+    </section>
+
+    <section class="card" style="margin-top:1.5rem">
       <h2>Client-side dry-run gate & local ledger (no server)</h2>
       <p>Works offline. Uses js/checkout-gate.js logic. Agent orders refused unless confirm=true. Nothing is charged. Secrets rejected.</p>
       <form id="client-gate-form">
